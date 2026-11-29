@@ -840,8 +840,19 @@ export interface components {
             change: string;
             /** Document Title */
             document_title: string;
+            /** Fields */
+            fields?: components["schemas"]["FieldChangeOut"][];
+            /**
+             * Fields Not Shown
+             * @default 0
+             */
+            fields_not_shown: number;
             /** Kind */
             kind: string;
+            /** Previous Version No */
+            previous_version_no?: number | null;
+            /** Reason */
+            reason?: string | null;
             /** Recorded At */
             recorded_at: string;
             /** Version No */
@@ -1019,6 +1030,19 @@ export interface components {
             sha256: string;
             /** Version Id */
             version_id: string;
+        };
+        /** FieldChangeOut */
+        FieldChangeOut: {
+            /** After */
+            after: string | null;
+            /** Before */
+            before: string | null;
+            /** Field Path */
+            field_path: string;
+            /** Record Key */
+            record_key: string;
+            /** Record Type */
+            record_type: string;
         };
         /** FieldOut */
         FieldOut: {
@@ -1303,6 +1327,8 @@ export interface components {
             payload_digest: string;
             /** Proposal Id */
             proposal_id: string;
+            /** Refusal Reasons */
+            refusal_reasons: string[];
             /** Remote Ref */
             remote_ref: string | null;
             /** Requested By */
