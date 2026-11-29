@@ -211,6 +211,9 @@ function OperationCard({ tenant, caseId, op, onChange, onDone }: { tenant: strin
         <dt>Confirmation</dt>
         <dd>{confirmation ? String(confirmation.method) : op.status === "confirmed" ? "—" : "not confirmed"}</dd>
         {op.failure_category && (<><dt>Category</dt><dd>{op.failure_category}</dd></>)}
+        {op.refusal_reasons.length > 0 && (
+          <><dt>Not sent because</dt><dd><ul>{op.refusal_reasons.map((r) => <li key={r}>{r}</li>)}</ul></dd></>
+        )}
         <dt>Executed by</dt>
         <dd className="mono small">{op.executed_by ?? "—"}</dd>
       </dl>
