@@ -36,6 +36,8 @@ from opsbridge.persistence.models import (
     ApprovalDecision,
     AuditEvent,
     DocumentVersion,
+    ExtractedField,
+    FieldCorrection,
     GoodsReceiptRecord,
     InvestigationVersion,
     Operation,
@@ -46,16 +48,20 @@ from opsbridge.persistence.models import (
     SourceDocument,
 )
 
-from .execution_admission import SOURCE_CHANGED, SOURCE_UNVERIFIED
+from .execution_admission import SOURCE_CHANGED, SOURCE_UNVERIFIED, refusal_summary
 from .investigations import NotFound, _case, _ctx
 
 _ACTED = ("confirmed", "outcome_unknown")
 _PENDING = ("pending_dispatch", "executing")
 _SOURCE_REFUSALS = (SOURCE_CHANGED, SOURCE_UNVERIFIED)
+_FIELDS_SHOWN = 100  # per revised document; the rest are counted
 
 
-def _refusal_detail(s: Session, op: Operation) -> str:
-    """Why the executor did not send `op`, as it recorded it."""
+def _refusal(s: Session, op: Operation) -> str:
+    """Why the executor did not send `op`: the reasons kept on it, or, for an operation refused
+    before migration 0026, the detail it audited."""
+    if op.refusal_reasons:
+        return refusal_summary(op.failure_category, [str(r) for r in op.refusal_reasons])
     details = s.execute(
         select(AuditEvent.details)
         .where(
@@ -66,7 +72,15 @@ def _refusal_detail(s: Session, op: Operation) -> str:
         .order_by(AuditEvent.seq.desc())
         .limit(1)
     ).scalar_one_or_none()
-    return str((details or {}).get("detail") or "")
+    detail = str((details or {}).get("detail") or "")
+    if not detail:
+        return "nothing was sent"
+    # The source check audited the whole sentence; the other refusals only their reasons.
+    return (
+        detail
+        if op.failure_category in _SOURCE_REFUSALS
+        else refusal_summary(op.failure_category, [detail])
+    )
 
 
 def _d(x: Decimal | None) -> str | None:
@@ -280,6 +294,120 @@ def _timeline(
     return sorted(entries, key=lambda e: (e["recorded_at"], e["kind"], e["id"]))
 
 
+def _values(s: Session, version_id: uuid.UUID) -> dict[tuple[str, str, str], str | None]:
+    """A version's extracted values, as the source delivered them (corrections apart)."""
+    rows = s.execute(
+        select(
+            ExtractedField.record_type,
+            ExtractedField.record_key,
+            ExtractedField.field_path,
+            ExtractedField.value_text,
+        ).where(ExtractedField.version_id == version_id)
+    )
+    return {(rtype, key, path): value for rtype, key, path, value in rows}
+
+
+def _differences(
+    before: dict[tuple[str, str, str], str | None], after: dict[tuple[str, str, str], str | None]
+) -> tuple[list[dict[str, Any]], int]:
+    """The fields whose value differs between two versions, the first `_FIELDS_SHOWN` of them in
+    record order, and how many more there are."""
+    diffs = [
+        {
+            "record_type": k[0],
+            "record_key": k[1],
+            "field_path": k[2],
+            "before": before.get(k),
+            "after": after.get(k),
+        }
+        for k in sorted(before.keys() | after.keys())
+        if before.get(k) != after.get(k)
+    ]
+    return diffs[:_FIELDS_SHOWN], max(0, len(diffs) - _FIELDS_SHOWN)
+
+
+def _document_changes(
+    s: Session, added: set[uuid.UUID], dropped: set[uuid.UUID]
+) -> list[dict[str, Any]]:
+    """Versions current now that the approval did not rest on, and the reverse. A document with
+    one of each was revised: it is one change, with the values that differ."""
+    docs = _versions(s, added | dropped)
+    by_doc: dict[uuid.UUID, dict[str, list[uuid.UUID]]] = {}
+    for vid in sorted(docs, key=lambda v: docs[v][0].version_no):
+        side = "added" if vid in added else "dropped"
+        by_doc.setdefault(docs[vid][1].id, {"added": [], "dropped": []})[side].append(vid)
+    changes = []
+    for sides in by_doc.values():
+        pair = (sides["dropped"].pop(), sides["added"].pop()) if all(sides.values()) else None
+        for vid in sides["added"] + sides["dropped"]:
+            version, doc = docs[vid]
+            changes.append(_change("added" if vid in added else "no longer current", version, doc))
+        if pair is not None:
+            (old, _), (new, doc) = docs[pair[0]], docs[pair[1]]
+            fields, more = _differences(_values(s, old.id), _values(s, new.id))
+            changes.append(
+                _change(
+                    "revised",
+                    new,
+                    doc,
+                    previous_version_no=old.version_no,
+                    fields=fields,
+                    fields_not_shown=more,
+                )
+            )
+    return changes
+
+
+def _corrections(s: Session, versions: set[uuid.UUID], since: datetime) -> list[dict[str, Any]]:
+    """Corrections recorded after `since` on the fields of these versions."""
+    if not versions:
+        return []
+    rows = s.execute(
+        select(FieldCorrection, ExtractedField, DocumentVersion, SourceDocument)
+        .join(ExtractedField, ExtractedField.id == FieldCorrection.field_id)
+        .join(DocumentVersion, DocumentVersion.id == ExtractedField.version_id)
+        .join(SourceDocument, SourceDocument.id == DocumentVersion.document_id)
+        .where(ExtractedField.version_id.in_(versions), FieldCorrection.created_at > since)
+        .order_by(FieldCorrection.created_at, FieldCorrection.id)
+    ).all()
+    changes = []
+    for c, f, version, doc in rows:
+        field = {
+            "record_type": f.record_type,
+            "record_key": f.record_key,
+            "field_path": f.field_path,
+            "before": c.previous_value,
+            "after": c.new_value,
+        }
+        changes.append(
+            _change(
+                "corrected", version, doc, recorded_at=c.created_at, reason=c.reason, fields=[field]
+            )
+        )
+    return changes
+
+
+def _change(
+    change: str,
+    version: DocumentVersion,
+    doc: SourceDocument,
+    *,
+    recorded_at: datetime | None = None,
+    **extra: Any,
+) -> dict[str, Any]:
+    return {
+        "change": change,
+        "document_title": doc.title,
+        "kind": doc.kind,
+        "version_no": version.version_no,
+        "recorded_at": (recorded_at or version.created_at).isoformat(),
+        "previous_version_no": None,
+        "fields": [],
+        "fields_not_shown": 0,
+        "reason": None,
+    } | extra
+
+
 def _since_approval(
     s: Session,
     approvals: list[tuple[ApprovalDecision, Proposal]],
@@ -296,23 +424,21 @@ def _since_approval(
             for m in pr.source_manifest
             if "version_id" in m and "correction_id" not in m
         }
-        added, dropped = current - approved, approved - current
-        docs = _versions(s, added | dropped)
-        changes = [
-            {
-                "change": "added" if vid in added else "no longer current",
-                "document_title": docs[vid][1].title,
-                "kind": docs[vid][1].kind,
-                "version_no": docs[vid][0].version_no,
-                "recorded_at": docs[vid][0].created_at.isoformat(),
-            }
-            for vid in sorted(added | dropped, key=lambda v: docs[v][0].created_at)
-            if vid in docs
-        ]
+        changes = sorted(
+            _document_changes(s, current - approved, approved - current)
+            + _corrections(s, approved | current, ad.decided_at),
+            key=lambda c: c["recorded_at"],
+        )
         op = by_approval.get(ad.id)
-        if not changes and op is not None and op.failure_category in _SOURCE_REFUSALS:
-            # OpsBridge's records are what was approved, but the purchasing system was not.
-            requires = "review: " + (_refusal_detail(s, op) or "nothing was sent")
+        if (
+            not changes
+            and op is not None
+            and op.status == "cancelled_before_dispatch"
+            and (op.failure_category != "cancelled_by_user")
+        ):
+            # The evidence is what was approved, but the write was refused: an expired
+            # approval, a lost authority, or a purchasing system that changed or cannot say.
+            requires = "review: " + _refusal(s, op)
         elif not changes:
             requires = "nothing: the evidence is what was approved"
         elif op is not None and op.status in _ACTED:
