@@ -1,9 +1,9 @@
 # OpsBridge status
 
-Last updated 2026-11-28. `main` is at `623b928`, PR #53's merge of 28 November. Its CI run
-(46121914396) passed every job but the image gate, which two new Debian advisories now fail
-on every run (PR #56 pins the fixes). The last fully green run on `main` is 45127820253, on
-`53da540` (PR #50's merge, after PRs #47, #48 and #49 merged on 22 November).
+Last updated 2026-11-28. `main` is at `6829afa`, PR #52's merge of 28 November, after PR
+#56's (`d6bebd5`), Dependabot's #54 (`9558cd2`) and PR #53's (`623b928`). CI passed every job
+on `6829afa` (run 46220354912). On `623b928` and `9558cd2` the image gate alone had failed, on
+two new Debian advisories, until #56 pinned the fixed packages.
 
 This page says what is true now. The journal of how it got here, 14 October to 5 November, is
 [docs/status-history.md](status-history.md); findings, evidence and blockers per review are in
@@ -13,15 +13,15 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 | Level | State |
 |---|---|
-| Local | Built and verified on macOS: unit 927 passed (5 Linux-only skipped, and the live tests), integration 326 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
-| Hosted CI | Passing on `main` up to `53da540`. On `623b928` every job passed but the image gate (two new Debian advisories; PR #56). CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
+| Local | Built and verified on macOS: unit 928 passed (5 Linux-only skipped, and the live tests), integration 326 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
+| Hosted CI | Passing on `main` at `6829afa` (run 46220354912). On `623b928` and `9558cd2`, 28 November, every job passed but the image gate, on two new Debian advisories, until PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
 | Real model | Not evaluated: no credential, budget or labellers; the deterministic mock only |
 | Task tracker | Contract-tested against a fake of GitHub's API; no live write |
 | Purchasing source | The simulator and hand-written exports only; no customer system or export has been read |
 | Receiving and disposition | Implemented and tested on synthetic data (rules `opsbridge-rules/1.4.0`, docs/receiving-disposition.md): delivered, accepted and rejected kept apart; late rejections, returns, replacements and credits; a stale approval refused at both write boundaries. No organization's receiving data read; no reviewer has judged the questions or owners; no shipped policy names a disposition owner (a labelled synthetic version does, for tests only) |
 | Staging | Not provisioned. The runtime depends on a parser-sandbox check on AWS (docs/deployment.md) |
 | Pilot | Not started. Prepared and checked on synthetic data: protocol `opsbridge-pilot/2`, a per-case export check, and a rules-only dry run with outbound writes disabled (docs/pilot/quickstart.md). The external first pass is blocked: no authorized export, reviewer or authorization |
-| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `53da540`, but since 28 November its image fails the release's vulnerability scan (two new Debian advisories; PR #56 pins the fixes). The tag `v0.1.0-alpha.1` goes on a head that carries #56, checked again; pushing it is the owner's |
+| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `6829afa`, checked in a clean worktree of it. It carries #56's pins, and its CI image job, the build and scan the release repeats, passed. `53da540`, qualified on 23 November, no longer qualifies: its image fails the scan. The tag `v0.1.0-alpha.1` goes on `6829afa`, or on a later head checked again; pushing it is the owner's |
 
 ## Open work in the repository
 
@@ -38,24 +38,23 @@ This page says what is true now. The journal of how it got here, 14 October to 5
     Receiving tab);
   - **PR #49**, the source check at dispatch;
   - **PR #50**, Dependabot's Node 26 for the UI build stage.
-- **PR #52** (pilot tenant provisioning): `tenant-provision` creates one organization's
-  tenant, never a demo tenant, from a spec file, in one audited transaction. Members join by
-  invitation in the app.
-- **PR #53** (a unit test's timing), merged on 28 November as `623b928`: `main`'s run on
-  `8aef184` (#49's merge) had failed one body-limit test. The size test ran with the 0.3 s
-  time limit meant for the time tests, so a slow runner got 408 before 413. Test-only fix,
-  reproduced deterministically.
-- **PR #55** (receiving events through Records MCP, stacked on #52): `records/2` adds
-  `get_receiving_events`, and receipt lines carry their reason and a count of the PO's later
-  events. Scoped to the case like every Records tool; the explanation model's tools are
-  unchanged.
-- **PR #56** (from `main`): since 28 November every new run's image gate fails on two HIGH
-  Debian advisories, CVE-2025-6020 (linux-pam) and CVE-2026-124851 (zstd). The base image
-  carries neither fix yet, so the runtime image pins the fixed packages, as it once pinned
-  `apt`. It merges first.
-- **Dependabot:** #54 (15 Python updates; it replaced #42), #51 (npm minor and patch), #43
-  (actions), and the older frontend majors #12, #10 and #9. The ruleset requires a branch up to date before it
-  merges ("Update branch").
+- **Merged on 28 November:**
+  - **PR #53** (a unit test's timing) as `623b928`: the size test had run with the 0.3 s
+    time limit meant for the time tests, so a slow runner got 408 before 413;
+  - **Dependabot's #54** (15 Python updates; it replaced #42) as `9558cd2`;
+  - **PR #56** as `d6bebd5`: the runtime image pins linux-pam and zstd to Debian's fixes
+    for CVE-2025-6020 and CVE-2026-124851, both HIGH, which the base image does not carry
+    yet;
+  - **PR #52** (pilot tenant provisioning) as `6829afa`: `tenant-provision` creates one
+    organization's tenant, never a demo tenant, from a spec file, in one audited
+    transaction.
+- **PR #55** (receiving events through Records MCP), open and up to date with `main`:
+  `records/2` adds `get_receiving_events`, and receipt lines carry their reason and a count
+  of the PO's later events. Scoped to the case like every Records tool; the explanation
+  model's tools are unchanged.
+- **Dependabot:** #51 (npm minor and patch), #43 (actions), and the older frontend majors
+  #12, #10 and #9. The ruleset requires a branch up to date before it merges ("Update
+  branch").
 
 ## Blockers (each affects only the work that depends on it)
 
@@ -107,10 +106,9 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 ## Next executable task
 
-1. Owner: merge PR #56 first (the image gate), then #52 and #55, each after "Update branch"
-   and a green run. Then push `v0.1.0-alpha.1` on `main`'s head when ready. `53da540`
-   passed every release check, but a release built from it now fails the image scan, so the
-   tag goes on a head that carries #56, checked again (`release_check.py`).
+1. Owner: merge PR #55 after its green run. Push `v0.1.0-alpha.1` when ready: on
+   `6829afa`, where every release check passes, or on #55's merge once its push run passes
+   and the checks are run again there (`release_check.py`).
 2. Owner: the pilot's inputs above: an authorized, sanitized export, one AP or procurement
    reviewer and written authorization. Then follow docs/pilot/quickstart.md, section 6
    (pre-registration first).
@@ -123,6 +121,18 @@ This page says what is true now. The journal of how it got here, 14 October to 5
    preparation already done. New findings get a regression test first, as before.
 
 ## Recent entries
+
+### 2026-11-28: PRs #53, #54, #56 and #52 merged; the image gate passes again
+- PR #53 merged as `623b928`, Dependabot's #54 as `9558cd2`, PR #56 as `d6bebd5` and PR #52
+  as `6829afa`.
+- `main`'s push runs on `623b928` (46121914396) and `9558cd2` (46128947786) failed only the
+  image gate: Trivy found CVE-2025-6020 (linux-pam) and CVE-2026-124851 (zstd), both HIGH,
+  in the base image. #56 pins the fixed packages. The runs on `d6bebd5` (46220326730) and
+  `6829afa` (46220354912) passed every job.
+- On `6829afa`, `release_check.py versions`, `describe` and `ci` pass, checked in a clean
+  worktree of it. `53da540` no longer qualifies: a release built from it would fail the same
+  scan.
+- PR #55 merged `main` in (`ece5213`). With #53's test, unit is 928.
 
 ### 2026-11-28: receiving events through Records MCP (PR #55, after #52)
 - Before: `get_receipt_lines` returned what was posted on a receipt and nothing recorded
