@@ -1,6 +1,6 @@
 # OpsBridge status
 
-Last updated 2026-11-28. `main` is at `6829afa`, PR #52's merge of 28 November, after PR
+Last updated 2026-11-29. `main` is at `6829afa`, PR #52's merge of 28 November, after PR
 #56's (`d6bebd5`), Dependabot's #54 (`9558cd2`) and PR #53's (`623b928`). CI passed every job
 on `6829afa` (run 46220354912). On `623b928` and `9558cd2` the image gate alone had failed, on
 two new Debian advisories, until #56 pinned the fixed packages.
@@ -13,7 +13,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 | Level | State |
 |---|---|
-| Local | Built and verified on macOS: unit 928 passed (5 Linux-only skipped, and the live tests), integration 326 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
+| Local | Built and verified on macOS: unit 928 passed (5 Linux-only skipped, and the live tests), integration 330 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
 | Hosted CI | Passing on `main` at `6829afa` (run 46220354912). On `623b928` and `9558cd2`, 28 November, every job passed but the image gate, on two new Debian advisories, until PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
 | Real model | Not evaluated: no credential, budget or labellers; the deterministic mock only |
 | Task tracker | Contract-tested against a fake of GitHub's API; no live write |
@@ -52,6 +52,12 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   `records/2` adds `get_receiving_events`, and receipt lines carry their reason and a count
   of the PO's later events. Scoped to the case like every Records tool; the explanation
   model's tools are unchanged.
+- **PR #57** (what changed since approval, and why nothing was sent; stacked on #55): an
+  operation refused before dispatch keeps its reasons (`refusal_reasons`, migration 0026),
+  and the API and the Proposals tab show them. The Receiving tab's "since approval" lists a
+  revised document with the values that differ, and a correction made after the approval.
+  When the evidence is unchanged but the write was refused, it says why instead of
+  "nothing".
 - **Dependabot:** #51 (npm minor and patch), #43 (actions), and the older frontend majors
   #12, #10 and #9. The ruleset requires a branch up to date before it merges ("Update
   branch").
@@ -85,10 +91,11 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   with (1.1.0, 1.2.0), a document's read problems were listed only on its first read in a run.
   New runs (`investigation/1.3.0` and later) list the stored reason on every read; the
   recordings keep their versions and order, and an out-of-order replay fails closed.
-- Evidence that changes after approval stops the dispatch. The Receiving tab lists the
-  documents added or no longer current since each approval and a timeline of receiving
-  evidence, but there is no field-by-field diff, and the refusal's reasons are in the audit
-  log, not the API (the UI shows its category).
+- Evidence that changes after approval stops the dispatch. With PR #57, the Receiving tab
+  lists what changed since each approval: documents added or no longer current, revisions
+  with the values that differ, and corrections. A revision's lines are paired by their
+  position in the document, so an inserted line shows every later one as changed. Operations
+  refused before migration 0026 keep their reasons only in the audit log.
 - A pilot tenant is provisioned with `tenant-provision` from a spec file. It has been run only
   against the local database and synthetic specs, never against an organization's identity
   provider.
@@ -106,9 +113,10 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 ## Next executable task
 
-1. Owner: merge PR #55 after its green run. Push `v0.1.0-alpha.1` when ready: on
-   `6829afa`, where every release check passes, or on #55's merge once its push run passes
-   and the checks are run again there (`release_check.py`).
+1. Owner: merge PR #55 after its green run, then PR #57 after "Update branch" and a green
+   run. Push `v0.1.0-alpha.1` when ready: on `6829afa`, where every release check passes,
+   or on a later merge once its push run passes and the checks are run again there
+   (`release_check.py`).
 2. Owner: the pilot's inputs above: an authorized, sanitized export, one AP or procurement
    reviewer and written authorization. Then follow docs/pilot/quickstart.md, section 6
    (pre-registration first).
@@ -121,6 +129,24 @@ This page says what is true now. The journal of how it got here, 14 October to 5
    preparation already done. New findings get a regression test first, as before.
 
 ## Recent entries
+
+### 2026-11-29: what changed since approval, and why nothing was sent (PR #57, after #55)
+- Before, on the stack, with a follow-up approved and its dispatch held:
+  - **a correction** (receipt quantity 20 → 18): the dispatch was refused, but "since
+    approval" listed no change and required "nothing";
+  - **an expired approval:** refused, and "since approval" required "nothing";
+  - **a re-issued receipt:** listed as two unrelated changes, with no values.
+- Now:
+  - `operations.refusal_reasons` (migration 0026) keeps what the write boundary found, and
+    the operations API and the Proposals tab show it;
+  - "since approval" lists a revision as one change with the values that differ, and a
+    correction with its before and after values and reason;
+  - a refused write with unchanged evidence says why nothing was sent.
+- One phrasing for refusals (`refusal_summary`); the source check's audit detail is
+  unchanged word for word.
+- Three tests failed before the change. With them and the migration test: unit 928,
+  integration 330, frontend 18. `alembic check` finds no drift, and every recording replays
+  case by case.
 
 ### 2026-11-28: PRs #53, #54, #56 and #52 merged; the image gate passes again
 - PR #53 merged as `623b928`, Dependabot's #54 as `9558cd2`, PR #56 as `d6bebd5` and PR #52
