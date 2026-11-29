@@ -155,12 +155,26 @@ class TimelineEntryOut(BaseModel):
     withdrawn: bool | None = None
 
 
+class FieldChangeOut(BaseModel):
+    record_type: str
+    record_key: str
+    field_path: str
+    before: str | None
+    after: str | None
+
+
 class ChangeOut(BaseModel):
-    change: str
+    change: str  # added | no longer current | revised | corrected
     document_title: str
     kind: str
     version_no: int
     recorded_at: str
+    previous_version_no: int | None = None  # revised: the version the approval rested on
+    # revised: the values that differ, as the source delivered each version; corrected: the
+    # corrected field.
+    fields: list[FieldChangeOut] = Field(default_factory=list)
+    fields_not_shown: int = 0
+    reason: str | None = None  # corrected: the correction's reason
 
 
 class SinceApprovalOut(BaseModel):
