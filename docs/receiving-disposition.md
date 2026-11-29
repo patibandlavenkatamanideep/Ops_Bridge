@@ -273,8 +273,19 @@ They also show:
 - **The next question:** the owner, whether one is configured, the step, and the findings it
   rests on.
 - **The hold policy's statement.**
-- **What changed since each approval:** documents added or no longer current, and whether the
-  approval needs review or the executed action needs reconciliation.
+- **What changed since each approval** (since 29 November 2026; before, only documents added
+  or no longer current were listed):
+  - **a document added, or no longer current;**
+  - **a document revised:** a new version of one the approval rested on is one change, with
+    the values that differ between the two versions, as the source delivered each. The first
+    100 are listed and the rest counted;
+  - **a correction recorded after the approval:** the field, its value before and after, and
+    the reason given.
+- **What that requires:** review, or reconciliation of an action already carried out. When
+  the evidence is what was approved but the write was refused, it says why nothing was sent:
+  for example an expired approval, an approver who lost the authority, or a purchasing system
+  that changed or could not say. These reasons are kept on the operation
+  (`refusal_reasons`, migration 0026), and the API returns them.
 - **A timeline:** receipts, events, approvals and executions, by when OpsBridge recorded them,
   with when each occurred and "learned after approval" where it applies.
 
@@ -366,6 +377,7 @@ applies:
 - `backend/tests/integration/test_receiving_disposition.py`: persistence, approvals,
   execution, the case view, tenant isolation, and routing under the synthetic policy version.
 - `backend/tests/integration/test_migration_0025.py`: the migration.
+- `backend/tests/integration/test_migration_0026.py`: the refusal reasons' migration.
 - `frontend/src/pages/case/ReceivingPanel.test.tsx`: the tab.
 
 ## 10. Versions and earlier runs
@@ -402,6 +414,9 @@ cite, which includes the events they applied. Test: `tests/integration/test_mcp.
   show the system now. A change committed upstream after the dispatch-time check is too late
   for that write.
 - **Material changes:** any evidence change invalidates an approval, even an immaterial one.
+- **Revised documents:** values are compared field by field, but lines are paired by their
+  position in the document (a JSON index, a CSV row, a PDF line). A line inserted or removed
+  shows every later line as changed.
 - **Disposition owners:** no shipped policy names one, and the demo tenant's policy sends
   rejected goods to manual review. Configuring one is the organization's decision. The
   synthetic example version names one only to test routing (section 5).
