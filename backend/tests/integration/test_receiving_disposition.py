@@ -645,6 +645,118 @@ def test_after_execution_the_view_asks_for_reconciliation_not_a_resend(
     )
 
 
+def approved_held(st: dict[str, Any], worker_db: Database, n: str) -> tuple[Case, str]:
+    """A follow-up approved on 20 accepted, its dispatch held."""
+    case = posted_for_twenty(n)
+    case_id, _ = opened(st, case)
+    prop = propose(st, case_id)
+    assert approve(st, case_id, prop).status_code == 200
+    hold_dispatch(worker_db)
+    return case, case_id
+
+
+def released(st: dict[str, Any], worker_db: Database) -> None:
+    hold_dispatch(worker_db, hold=False)
+    drain(st)
+
+
+def test_a_correction_after_approval_is_listed_with_its_values_and_reason(
+    stack: dict[str, Any], worker_db: Database
+) -> None:
+    """No document changes, so only the correction can say why the approval no longer holds."""
+    st = stack
+    _case, case_id = approved_held(st, worker_db, "4712")
+    docs = get(st, "furn-investigator", f"{T}/cases/{case_id}/documents").json()["items"]
+    [gr] = [d for d in docs if d["kind"] == "goods_receipt"]
+    version = gr["versions"][0]["version_id"]
+    fields = get(st, "furn-investigator", f"{T}/cases/{case_id}/documents/versions/{version}")
+    [qty] = [f for f in fields.json()["fields"] if f["field_path"] == "receipt_line.quantity"]
+    r = call(
+        st["client"], st["actors"]["furn-investigator"], "POST",
+        f"{T}/cases/{case_id}/fields/{qty['field_id']}/corrections",
+        json={"new_value": "18", "reason": "Two units found damaged on the dock"},
+    )  # fmt: skip
+    assert r.status_code == 201, r.text
+    released(st, worker_db)
+
+    [op] = operations(st, case_id)
+    assert (op["status"], op["failure_category"]) == (
+        "cancelled_before_dispatch",
+        "precondition_failed",
+    )
+    [since] = view(st, case_id)["since_approval"]
+    [change] = since["changes"]
+    assert (change["change"], change["kind"], change["version_no"], change["reason"]) == (
+        "corrected",
+        "goods_receipt",
+        1,
+        "Two units found damaged on the dock",
+    )
+    assert [
+        (f["record_key"], f["field_path"], f["before"], f["after"]) for f in change["fields"]
+    ] == [(qty["record_key"], "receipt_line.quantity", "20", "18")]
+    assert since["requires"] == "review: the approval does not carry over to the changed evidence"
+    assert op["refusal_reasons"] == [STALE]
+
+
+def test_a_revised_receipt_is_one_change_listing_the_values_that_differ(
+    stack: dict[str, Any], worker_db: Database
+) -> None:
+    """The purchasing system re-issues the receipt with 18 instead of 20: a new version of the
+    same document, not an unrelated addition and removal."""
+    st = stack
+    case, case_id = approved_held(st, worker_db, "4713")
+    revised = variant("rcv-f-late-rejection", "4713", **{
+        "events": [], "scenario.invoice.lines.0.qty": "22", "receipts.0.lines.0.qty": "18",
+    })  # fmt: skip
+    put(st, render_case(revised))
+    investigate(st, case_id)
+    released(st, worker_db)
+
+    [since] = view(st, case_id)["since_approval"]
+    [change] = since["changes"]
+    assert (change["change"], change["kind"], change["version_no"]) == (
+        "revised",
+        "goods_receipt",
+        2,
+    )
+    assert change["previous_version_no"] == 1
+    assert [(f["field_path"], f["before"], f["after"]) for f in change["fields"]] == [
+        ("receipt_line.quantity", "20", "18")
+    ]
+    assert change["fields_not_shown"] == 0
+
+
+def test_with_no_evidence_change_the_view_says_why_nothing_was_sent(
+    stack: dict[str, Any], worker_db: Database, migrator_engine: Engine
+) -> None:
+    """The approval expired before its dispatch. The evidence is what was approved, but the
+    action was not sent, and the view must not say that nothing is required."""
+    st = stack
+    _case, case_id = approved_held(st, worker_db, "4714")
+    with Database(migrator_engine).session(DbContext(tenant_id=tenant_id(migrator_engine))) as s:
+        s.execute(
+            text(
+                "UPDATE approval_decisions SET expires_at = now() - interval '1 second' "
+                "WHERE proposal_id IN (SELECT id FROM proposals WHERE case_id = :c)"
+            ),
+            {"c": case_id},
+        )
+    released(st, worker_db)
+
+    [op] = operations(st, case_id)
+    assert (op["status"], op["failure_category"]) == (
+        "cancelled_before_dispatch",
+        "precondition_failed",
+    )
+    [since] = view(st, case_id)["since_approval"]
+    assert since["changes"] == []
+    assert since["requires"] == (
+        "review: nothing was sent: the approval no longer holds (approval expired before dispatch)"
+    )
+    assert op["refusal_reasons"] == ["approval expired before dispatch"]
+
+
 def test_the_view_shows_remedies_apart_from_movement(stack: dict[str, Any]) -> None:
     st = stack
     credited_id, _ = opened(st, PACK["rcv-c-credited"])
