@@ -162,4 +162,5 @@ keeps delivered, accepted and rejected apart and reads receiving events; runs re
 an earlier workflow replay with the rules they were made under: `investigation/1.4.0` with
 1.3.0, `1.1.0`–`1.3.0` with 1.2.0; pack and policy versions in their YAML). Benchmark inputs
 are frozen by digest; changing them needs a new benchmark id. Database changes go through
-Alembic migrations (0001–0025; 0025 adds `receiving_events` and `receipt_lines.reason`).
+Alembic migrations (0001–0026; 0025 adds `receiving_events` and `receipt_lines.reason`, 0026
+`operations.refusal_reasons`).
