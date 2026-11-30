@@ -51,7 +51,11 @@ from opsbridge.connectors.source_contract import (
 )
 from opsbridge.mapping import PackSpec, RecordType
 from opsbridge.persistence.models import InvestigationVersion, Proposal, SourceDocument, Tenant
-from opsbridge.services.execution_admission import SOURCE_CHANGED, SOURCE_UNVERIFIED
+from opsbridge.services.execution_admission import (
+    SOURCE_CHANGED,
+    SOURCE_UNVERIFIED,
+    refusal_summary,
+)
 
 from .investigation import _RECORDS_BY_PO
 
@@ -87,18 +91,9 @@ class SourceCheck:
 
     @property
     def detail(self) -> str:
-        if self.status == "changed":
-            return (
-                "nothing was sent: the purchasing system changed after the investigation ("
-                + "; ".join(self.problems)
-                + "); re-run the investigation to read it"
-            )
-        if self.status == "unverified":
-            return (
-                "nothing was sent: OpsBridge could not confirm the purchasing system still holds "
-                "what was approved (" + "; ".join(self.problems) + "); the action is back in review"
-            )
-        return "the purchasing system still holds what was approved"
+        if self.status == "unchanged":
+            return "the purchasing system still holds what was approved"
+        return refusal_summary(self.category, self.problems)
 
 
 def expected_for(

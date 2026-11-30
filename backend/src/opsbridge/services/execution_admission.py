@@ -17,6 +17,7 @@ metadata (deadline, attempt). Nothing is re-rendered from the raw parameters aft
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -56,6 +57,26 @@ OUTBOUND_DISABLED = (
     "outbound writes are disabled on this installation (OPSBRIDGE_OUTBOUND_WRITES=disabled); "
     "nothing was sent"
 )
+
+
+def refusal_summary(category: str | None, reasons: Sequence[str]) -> str:
+    """What a reader of a refused operation is told: nothing was sent, and why. The executor
+    audits the source check's refusals in these words, and the Receiving tab shows them."""
+    listed = "; ".join(reasons)
+    if category == SOURCE_CHANGED:
+        return (
+            "nothing was sent: the purchasing system changed after the investigation ("
+            + listed
+            + "); re-run the investigation to read it"
+        )
+    if category == SOURCE_UNVERIFIED:
+        return (
+            "nothing was sent: OpsBridge could not confirm the purchasing system still holds "
+            "what was approved (" + listed + "); the action is back in review"
+        )
+    if category == "precondition_failed":
+        return f"nothing was sent: the approval no longer holds ({listed})"
+    return listed or "nothing was sent"  # outbound writes disabled says so itself
 
 
 def refusal(

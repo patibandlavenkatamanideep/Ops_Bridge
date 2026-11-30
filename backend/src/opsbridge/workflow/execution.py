@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -231,6 +231,7 @@ def _refused(deps: ExecutionDeps, s: Session, op: Operation) -> bool:
             "cancelled_before_dispatch",
             category=refused.category,
             detail=refused.detail,
+            reasons=refused.problems,
         )
     return True
 
@@ -285,7 +286,12 @@ def _source_refused(deps: ExecutionDeps, job: jobs.ClaimedJob, snap: dict[str, A
             )
             return False
         finish_operation(
-            s, op, "cancelled_before_dispatch", category=result.category, detail=result.detail
+            s,
+            op,
+            "cancelled_before_dispatch",
+            category=result.category,
+            detail=result.detail,
+            reasons=result.problems,
         )
         return True
 
@@ -329,6 +335,7 @@ def finish_operation(
     *,
     category: str | None = None,
     detail: str | None = None,
+    reasons: Sequence[str] = (),
     remote_ref: str | None = None,
     confirmation: dict[str, Any] | None = None,
     cancellation: str | None = None,
@@ -339,7 +346,8 @@ def finish_operation(
     """Set an operation's outcome and everything that follows from it (case transition,
     proposal, outbox, audit, metrics), for the executor and for a person's review alike.
     `count` is False when the operation was already counted as finished (a review of an
-    unknown outcome)."""
+    unknown outcome). `reasons` are why a write was not sent (cancelled before dispatch): they
+    are kept on the operation, for the API and the Receiving tab, as well as audited."""
     if status in TERMINAL and count:
         finished = s.execute(select(func.now())).scalar_one()  # the clock op.created_at is on
         elapsed = (finished - op.created_at).total_seconds()
@@ -354,6 +362,8 @@ def finish_operation(
         trace.get_current_span().set_attribute("opsbridge.operation.status", status)
     op.status = status
     op.failure_category = category if status != "confirmed" else None
+    if status == "cancelled_before_dispatch" and reasons:
+        op.refusal_reasons = list(reasons)
     op.remote_ref = remote_ref or op.remote_ref
     op.confirmation = confirmation or op.confirmation
     op.review_required = review

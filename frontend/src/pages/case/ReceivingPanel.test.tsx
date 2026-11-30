@@ -44,7 +44,8 @@ const view: Receiving = {
   since_approval: [{ proposal_id: "p1", action_type: "create_follow_up_task", proposal_status: "superseded",
     approved_at: "2026-11-17T09:05:00+00:00", operation_status: "cancelled_before_dispatch",
     changes: [{ change: "added", document_title: "receiving event PO-4710-EVT-LATE", kind: "receiving_event",
-      version_no: 1, recorded_at: "2026-11-17T09:10:00+00:00" }],
+      version_no: 1, recorded_at: "2026-11-17T09:10:00+00:00", previous_version_no: null, fields: [],
+      fields_not_shown: 0, reason: null }],
     requires: "review: the approval does not carry over to the changed evidence" }],
 };
 
@@ -84,4 +85,28 @@ test("an unknown quantity reads unknown, never zero", async () => {
   renderAt("/t/demo-furniture/cases/c1", "/t/:tenant/cases/:caseId", <ReceivingPanel tenant="demo-furniture" caseId="c1" />);
   const table = await screen.findByRole("table", { name: /PO line 1/ });
   expect(row(table, "Accepted at receiving")).toHaveTextContent("unknown");
+});
+
+test("a revised document lists the values that differ, and a correction its reason", async () => {
+  const qty = { record_type: "goods_receipt", record_key: "goods_receipt:GR-4713:row2",
+    field_path: "receipt_line.quantity", before: "20", after: "18" };
+  const since = { ...view.since_approval[0], requires: "review: the approval does not carry over to the changed evidence",
+    changes: [
+      { change: "revised", document_title: "goods receipt GR-4713", kind: "goods_receipt", version_no: 2,
+        recorded_at: "2026-11-17T09:10:00+00:00", previous_version_no: 1, fields: [qty], fields_not_shown: 3,
+        reason: null },
+      { change: "corrected", document_title: "goods receipt GR-4713", kind: "goods_receipt", version_no: 2,
+        recorded_at: "2026-11-17T09:20:00+00:00", previous_version_no: null,
+        fields: [{ ...qty, before: "18", after: "17" }], fields_not_shown: 0,
+        reason: "One more unit found damaged on the dock" },
+    ] };
+  mockFetch(() => json(200, { ...view, since_approval: [since] }));
+  renderAt("/t/demo-furniture/cases/c1", "/t/:tenant/cases/:caseId", <ReceivingPanel tenant="demo-furniture" caseId="c1" />);
+  expect(await screen.findByText(/revised: goods receipt GR-4713 version 2 \(approved on version 1\)/)).toBeInTheDocument();
+  const [revised, corrected] = screen.getAllByRole("list", { name: "Values that differ: goods receipt GR-4713" });
+  expect(revised).toHaveTextContent("receipt_line.quantity (goods_receipt:GR-4713:row2): 20 → 18");
+  expect(revised).toHaveTextContent("and 3 more");
+  expect(corrected).toHaveTextContent("receipt_line.quantity (goods_receipt:GR-4713:row2): 18 → 17");
+  expect(screen.getByText(/corrected: goods receipt GR-4713 version 2/)).toHaveTextContent(
+    "reason given: One more unit found damaged on the dock");
 });

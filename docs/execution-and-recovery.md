@@ -35,7 +35,11 @@ before a new external write, no longer holds what was approved, or could not say
 supersede the proposal), or `outbound_writes_disabled`. The last is a dry run's: with
 `OPSBRIDGE_OUTBOUND_WRITES=disabled` no write outside OpsBridge (a follow-up task) is admitted
 by the worker or the Casework MCP tool. The approval stands, and local actions still run
-(docs/pilot/quickstart.md).
+(docs/pilot/quickstart.md). `operations.refusal_reasons` lists what the write boundary
+found, for example "approval expired before dispatch" or "receiving event PO-4801-EVT-LATE is
+new" (migration 0026; operations refused before it have none, and their reasons are in the
+audit log). The API returns them with the operation, the case's Proposals tab lists them, and
+its Receiving tab gives them when the evidence is what was approved.
 `operations.cancellation` is separate: `none` | `requested` | `confirmed` | `unknown`.
 
 **Attempt** (`attempts.status`): `started` → `succeeded` | `definite_failure` |
@@ -94,8 +98,8 @@ upstream after the approval was invisible, and the follow-up went out. So before
   - a listing longer than the connector reads;
   - no answer within half the job's lease.
 - **In both cases** the outbound connector is never called, the proposal is superseded, and
-  the case's Receiving tab says why under "since approval". The audit event
-  `operation.cancelled_before_dispatch` records the reason.
+  the case's Receiving tab says why under "since approval". The operation keeps the
+  reasons, and the audit event `operation.cancelled_before_dispatch` records them too.
 - **Unchanged:** `operation.source_verified` is audited with the counts, and the write goes on
   to step 3's checks, run again under the lock.
 - **Not checked:** local actions (review notes, drafts, assignments) and recovery of a write

@@ -1064,6 +1064,9 @@ class Operation(Base):
     remote_url: Mapped[str | None] = mapped_column(String(500))
     confirmation: Mapped[dict[str, Any] | None]
     failure_category: Mapped[str | None] = mapped_column(String(48))
+    # Why a write was not sent, as the boundary that refused it found it (0026); NULL when it
+    # was not refused, or was refused before 0026 (the audit log has those reasons).
+    refusal_reasons: Mapped[list[Any] | None] = mapped_column(JSONB)
     review_required: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())

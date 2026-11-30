@@ -512,9 +512,43 @@
             "title": "Document Title",
             "type": "string"
           },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldChangeOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "fields_not_shown": {
+            "default": 0,
+            "title": "Fields Not Shown",
+            "type": "integer"
+          },
           "kind": {
             "title": "Kind",
             "type": "string"
+          },
+          "previous_version_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Version No"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
           },
           "recorded_at": {
             "title": "Recorded At",
@@ -1101,6 +1135,53 @@
           "field"
         ],
         "title": "EvidenceRefOut",
+        "type": "object"
+      },
+      "FieldChangeOut": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "field_path": {
+            "title": "Field Path",
+            "type": "string"
+          },
+          "record_key": {
+            "title": "Record Key",
+            "type": "string"
+          },
+          "record_type": {
+            "title": "Record Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_type",
+          "record_key",
+          "field_path",
+          "before",
+          "after"
+        ],
+        "title": "FieldChangeOut",
         "type": "object"
       },
       "FieldOut": {
@@ -2027,6 +2108,13 @@
             "title": "Proposal Id",
             "type": "string"
           },
+          "refusal_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refusal Reasons",
+            "type": "array"
+          },
           "remote_ref": {
             "anyOf": [
               {
@@ -2071,6 +2159,7 @@
           "remote_ref",
           "confirmation",
           "failure_category",
+          "refusal_reasons",
           "review_required",
           "created_at",
           "updated_at",

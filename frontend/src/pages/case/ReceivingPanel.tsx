@@ -175,10 +175,23 @@ export function ReceivingPanel({ tenant, caseId }: { tenant: string; caseId: str
               {a.operation_status ? `, ${a.operation_status.replaceAll("_", " ")}` : ""}): {a.requires}
               {a.changes.length > 0 && (
                 <ul>
-                  {a.changes.map((c) => (
-                    <li key={c.document_title + c.version_no}>
-                      {c.change}: {c.document_title} version {c.version_no}, recorded{" "}
+                  {a.changes.map((c, i) => (
+                    <li key={`${i}-${c.change}-${c.document_title}-${c.version_no}`}>
+                      {c.change}: {c.document_title} version {c.version_no}
+                      {c.previous_version_no != null ? ` (approved on version ${c.previous_version_no})` : ""}, recorded{" "}
                       {new Date(c.recorded_at).toLocaleString()}
+                      {c.reason ? `; reason given: ${c.reason}` : ""}
+                      {(c.fields ?? []).length > 0 && (
+                        <ul aria-label={`Values that differ: ${c.document_title}`}>
+                          {(c.fields ?? []).map((f) => (
+                            <li key={`${f.record_key} ${f.field_path}`}>
+                              <span className="mono small">{f.field_path}</span>{" "}
+                              <span className="muted small">({f.record_key})</span>: {f.before ?? "none"} → {f.after ?? "none"}
+                            </li>
+                          ))}
+                          {c.fields_not_shown > 0 && <li className="muted">and {c.fields_not_shown} more</li>}
+                        </ul>
+                      )}
                     </li>
                   ))}
                 </ul>

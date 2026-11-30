@@ -109,6 +109,9 @@ class OperationOut(BaseModel):
     remote_ref: str | None
     confirmation: dict[str, Any] | None
     failure_category: str | None
+    # Why the write was not sent, when it was refused before dispatch; empty otherwise, and for
+    # operations refused before migration 0026 (their reasons are in the audit log).
+    refusal_reasons: list[str]
     review_required: bool
     created_at: str
     updated_at: str
@@ -196,6 +199,7 @@ def operation_out(o: Operation, attempts: list[Attempt]) -> OperationOut:
         remote_ref=o.remote_ref,
         confirmation=o.confirmation,
         failure_category=o.failure_category,
+        refusal_reasons=[str(r) for r in o.refusal_reasons or []],
         review_required=o.review_required,
         created_at=o.created_at.isoformat(),
         updated_at=o.updated_at.isoformat(),
