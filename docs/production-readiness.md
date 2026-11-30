@@ -38,7 +38,7 @@ Nothing here has reached sandbox, staging or pilot.
 | A09 | AI usefulness not measured on its actual task | Blocked for real-model evidence. Protocol prepared (`docs/evaluation-plan-v2.md`: measures, model identity, failures in denominators) | 6 | Mock-only results; no paid calls made | Model credential, budget and authorization |
 | A10 | Labels by the same author; held-out set public | Blocked. Protocol prepared (`docs/evaluation-plan-v2.md`: independent labelling, adjudication records, family-sequestered split, sample sizes chosen in advance) | 6, 9 | — | Independent labellers and new data |
 | A11 | Staging is a plan only | Blocked | 8 | `docs/deployment.md` plan | Cloud account, choice and spending authorization |
-| A12 | `main` unprotected; no release promotion | Ruleset applied by the owner (5 November; its required checks are tested against CI's job names). Release workflow prepared, not run (tag equals every declared version; CI evidence read from the Actions API; the digest published is the digest qualified; SBOM, provenance attestation, verification; a pre-release tag is accepted and its image labelled experimental, and the packages declare `0.1.0-alpha.1`) | 8 | See "Package 8, governance and releases" below | Owner pushes the first tag, `v0.1.0-alpha.1`, on `main`'s head, `6829afa` (PR #52, after PR #56's image pins; `6829afab08276b56c2ad07f913b2e195dbbdd053`, CI run https://github.com/patibandlavenkatamanideep/Ops_Bridge/actions/runs/46220354912), where all three release checks pass, the release refuses fixable HIGH findings, and it builds, verifies and attests the evidence bundle |
+| A12 | `main` unprotected; no release promotion | Ruleset applied by the owner (5 November; its required checks are tested against CI's job names). Release workflow prepared, not run (tag equals every declared version; CI evidence read from the Actions API; the digest published is the digest qualified; SBOM, provenance attestation, verification; a pre-release tag is accepted and its image labelled experimental, and the packages declare `0.1.0-alpha.1`) | 8 | See "Package 8, governance and releases" below | Owner pushes the first tag, `v0.1.0-alpha.1`, on `main`'s head, `6829afa` (PR #52, after PR #56's image pins; `6829afab08276b56c2ad07f913b2e195dbbdd053`, CI run https://github.com/patibandlavenkatamanideep/Ops_Bridge/actions/runs/46220354912), where all three release checks passed on 28 November; since 30 November its image fails the scan on CVE-2026-85091 (zlib), so the tag goes on a head that carries PR #58's pin, checked again. There the release refuses fixable HIGH findings, and it builds, verifies and attests the evidence bundle |
 | A13 | Replay compares next actions only; mock replay depends on rules-only trials running first | Fixed, verified locally: behavioural replay comparison; the cause (a finding-text defect) fixed as workflow `investigation/1.2.0`, and its remainder (a re-read's uncertainty lost the reason) as `investigation/1.3.0` on 6 November; v1 recordings replay with `investigation/1.1.0` in their declared order and v1-rerun's with 1.2.0, and other orders fail closed | 4 | See "Package 4, behavioural replay" below | — |
 | A14 | Operator workflow unvalidated | Partly: PR #17 ownership, views, settings sections, keyboard focus. On 17 November the pilot dry run was walked in a browser from a clean checkout on synthetic data; a reviewer sheet and a results template (pre-registration, first pass, adaptation kept apart) are ready | 7, 9 | Browser tests; docs/pilot/ | Operator sessions |
 | A15 | Capacity and spend bounds unmeasured | Partly: one time budget for reading the source per investigation. Load figures, SLOs and spend accounting need staging | 3, 8 | See "Package 3, collection budget" below | Staging and the owner's expected load |
@@ -756,7 +756,10 @@ after receiving and disposition, the source check at dispatch and the pilot prep
 (PRs #47 to #49). On 28 November `623b928` (PR #53) and `9558cd2` (Dependabot's #54) did
 not: their image gate failed on two new Debian advisories, as a release built from `53da540`
 now would. After PR #56 pinned the fixed packages, `6829afa` (PR #52; CI run 46220354912)
-qualified the same day. The first tag belongs there. The ruleset's check names match
+qualified the same day. On 30 November a new zlib advisory (CVE-2026-85091) failed the image
+gate on `d3af9ff` (PR #55) and `a8bd503` (PR #57), and a release built from `6829afa` would
+fail it too. The first tag belongs on a head that carries PR #58's pin, checked again. The
+ruleset's check names match
 CI, and a test keeps them matched. The workflow has not run (no tag), so its first use is
 its first test, and no attestation exists yet. The promotion relies on `docker buildx
 imagetools create` keeping a single image index as it is. The step therefore refuses, before
@@ -1290,13 +1293,14 @@ deprovision a tenant (A16).
      `ci` pass on that SHA, checked in a clean worktree of it on 28 November).
 
    Remaining limits:
-   - the release workflow has not run; its preconditions pass on `6829afa`;
+   - the release workflow has not run; its preconditions passed on `6829afa`, whose image
+     fails the scan since 30 November (CVE-2026-85091, PR #58);
    - there is no held-out or out-of-sample result beyond v1;
    - the SDKs' streaming APIs are unused and unbounded.
 5. Needs the owner:
-   - push `v0.1.0-alpha.1` on `main`'s head, `6829afa` (PR #52), which carries the fixed
-     pypdf, OpenSSL, `apt`, linux-pam and zstd, the HIGH gate, the evidence bundle, the
-     N01–N08 fixes, and PRs #47 to #49 (A12, A17);
+   - push `v0.1.0-alpha.1` on a head that carries PR #58 (zlib), checked again, as well as
+     the fixed pypdf, OpenSSL, `apt`, linux-pam and zstd, the HIGH gate, the evidence bundle,
+     the N01–N08 fixes, and PRs #47 to #49 (A12, A17);
    - a purchasing system or export and authorization, and an AP or procurement reviewer
      for the single-source pilot (A08, A14);
    - a model budget, credential and independent labellers (A09, A10);
