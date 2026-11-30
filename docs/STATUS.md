@@ -1,7 +1,9 @@
 # OpsBridge status
 
-Last updated 2026-11-23. `main` is at `53da540`, PR #50's merge (CI run 45127820253 green on
-the first attempt), after PRs #47, #48 and #49 merged on 22 November.
+Last updated 2026-11-28. `main` is at `6829afa`, PR #52's merge of 28 November, after PR
+#56's (`d6bebd5`), Dependabot's #54 (`9558cd2`) and PR #53's (`623b928`). CI passed every job
+on `6829afa` (run 46220354912). On `623b928` and `9558cd2` the image gate alone had failed, on
+two new Debian advisories, until #56 pinned the fixed packages.
 
 This page says what is true now. The journal of how it got here, 14 October to 5 November, is
 [docs/status-history.md](status-history.md); findings, evidence and blockers per review are in
@@ -11,15 +13,15 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 | Level | State |
 |---|---|
-| Local | Built and verified on macOS: unit 927 passed (5 Linux-only skipped, and the live tests), integration 325 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
-| Hosted CI | Passing on `main`. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
+| Local | Built and verified on macOS: unit 928 passed (5 Linux-only skipped, and the live tests), integration 326 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
+| Hosted CI | Passing on `main` at `6829afa` (run 46220354912). On `623b928` and `9558cd2`, 28 November, every job passed but the image gate, on two new Debian advisories, until PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
 | Real model | Not evaluated: no credential, budget or labellers; the deterministic mock only |
 | Task tracker | Contract-tested against a fake of GitHub's API; no live write |
 | Purchasing source | The simulator and hand-written exports only; no customer system or export has been read |
 | Receiving and disposition | Implemented and tested on synthetic data (rules `opsbridge-rules/1.4.0`, docs/receiving-disposition.md): delivered, accepted and rejected kept apart; late rejections, returns, replacements and credits; a stale approval refused at both write boundaries. No organization's receiving data read; no reviewer has judged the questions or owners; no shipped policy names a disposition owner (a labelled synthetic version does, for tests only) |
 | Staging | Not provisioned. The runtime depends on a parser-sandbox check on AWS (docs/deployment.md) |
 | Pilot | Not started. Prepared and checked on synthetic data: protocol `opsbridge-pilot/2`, a per-case export check, and a rules-only dry run with outbound writes disabled (docs/pilot/quickstart.md). The external first pass is blocked: no authorized export, reviewer or authorization |
-| Release | None published. `v0.1.0-alpha.1` qualifies on `53da540` (`release_check.py versions`, `describe` and `ci` pass); pushing the tag is the owner's |
+| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `6829afa`, checked in a clean worktree of it. It carries #56's pins, and its CI image job, the build and scan the release repeats, passed. `53da540`, qualified on 23 November, no longer qualifies: its image fails the scan. The tag `v0.1.0-alpha.1` goes on `6829afa`, or on a later head checked again; pushing it is the owner's |
 
 ## Open work in the repository
 
@@ -36,15 +38,23 @@ This page says what is true now. The journal of how it got here, 14 October to 5
     Receiving tab);
   - **PR #49**, the source check at dispatch;
   - **PR #50**, Dependabot's Node 26 for the UI build stage.
-- **PR #52** (pilot tenant provisioning): `tenant-provision` creates one organization's
-  tenant, never a demo tenant, from a spec file, in one audited transaction. Members join by
-  invitation in the app.
-- **PR #53** (a unit test's timing): `main`'s run on `8aef184` (#49's merge) failed one
-  body-limit test. The size test ran with the 0.3 s time limit meant for the time tests, so a
-  slow runner got 408 before 413. Test-only fix, reproduced deterministically.
-- **Dependabot:** #51 (npm minor and patch), #43 (actions), #42 (14 Python updates), and the
-  older frontend majors #12, #10 and #9. The ruleset requires a branch up to date before it
-  merges ("Update branch").
+- **Merged on 28 November:**
+  - **PR #53** (a unit test's timing) as `623b928`: the size test had run with the 0.3 s
+    time limit meant for the time tests, so a slow runner got 408 before 413;
+  - **Dependabot's #54** (15 Python updates; it replaced #42) as `9558cd2`;
+  - **PR #56** as `d6bebd5`: the runtime image pins linux-pam and zstd to Debian's fixes
+    for CVE-2025-6020 and CVE-2026-124851, both HIGH, which the base image does not carry
+    yet;
+  - **PR #52** (pilot tenant provisioning) as `6829afa`: `tenant-provision` creates one
+    organization's tenant, never a demo tenant, from a spec file, in one audited
+    transaction.
+- **PR #55** (receiving events through Records MCP), open and up to date with `main`:
+  `records/2` adds `get_receiving_events`, and receipt lines carry their reason and a count
+  of the PO's later events. Scoped to the case like every Records tool; the explanation
+  model's tools are unchanged.
+- **Dependabot:** #51 (npm minor and patch), #43 (actions), and the older frontend majors
+  #12, #10 and #9. The ruleset requires a branch up to date before it merges ("Update
+  branch").
 
 ## Blockers (each affects only the work that depends on it)
 
@@ -86,8 +96,9 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   only in the purchasing system now stops the dispatch: the executor asks the source first.
   With an export it cannot, so external writes stay in review.) No
   policy names a disposition owner or a hold scope, so the demo tenant sends rejected goods
-  to manual review. Only the furniture pack maps receiving events, and the agent's tools do
-  not see them (docs/receiving-disposition.md, section 11).
+  to manual review. Only the furniture pack maps receiving events. Records MCP returns them
+  since `records/2`, but the explanation model is given only its search tool
+  (docs/receiving-disposition.md, sections 10 and 11).
 - The S3 store is tested against SeaweedFS only, and alerts reach a local sink only.
 - Processes need synchronized clocks. Each comparison takes both its times from one clock: the
   database's for recorded events, leases, the pilot cut-off and the duration metrics; the
@@ -95,8 +106,9 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 ## Next executable task
 
-1. Owner: merge PR #53 and PR #52, and push `v0.1.0-alpha.1` on `main`'s head when ready
-   (`53da540` qualifies now; after more merges, their merge commit is the head to check).
+1. Owner: merge PR #55 after its green run. Push `v0.1.0-alpha.1` when ready: on
+   `6829afa`, where every release check passes, or on #55's merge once its push run passes
+   and the checks are run again there (`release_check.py`).
 2. Owner: the pilot's inputs above: an authorized, sanitized export, one AP or procurement
    reviewer and written authorization. Then follow docs/pilot/quickstart.md, section 6
    (pre-registration first).
@@ -109,6 +121,39 @@ This page says what is true now. The journal of how it got here, 14 October to 5
    preparation already done. New findings get a regression test first, as before.
 
 ## Recent entries
+
+### 2026-11-28: PRs #53, #54, #56 and #52 merged; the image gate passes again
+- PR #53 merged as `623b928`, Dependabot's #54 as `9558cd2`, PR #56 as `d6bebd5` and PR #52
+  as `6829afa`.
+- `main`'s push runs on `623b928` (46121914396) and `9558cd2` (46128947786) failed only the
+  image gate: Trivy found CVE-2025-6020 (linux-pam) and CVE-2026-124851 (zstd), both HIGH,
+  in the base image. #56 pins the fixed packages. The runs on `d6bebd5` (46220326730) and
+  `6829afa` (46220354912) passed every job.
+- On `6829afa`, `release_check.py versions`, `describe` and `ci` pass, checked in a clean
+  worktree of it. `53da540` no longer qualifies: a release built from it would fail the same
+  scan.
+- PR #55 merged `main` in (`ece5213`). With #53's test, unit is 928.
+
+### 2026-11-28: receiving events through Records MCP (PR #55, after #52)
+- Before: `get_receipt_lines` returned what was posted on a receipt and nothing recorded
+  after it. A receipt posted as 20 accepted and rejected by 2 later read as 20 accepted, and
+  no Records tool listed the event.
+- `records/2` (`mcp_services/records.py`):
+  - **`get_receiving_events(po_number)`** returns the PO's current events with citations,
+    the source's `occurred` and OpsBridge's `recorded_at`.
+  - **`get_receipt_lines`** adds each line's rejection reason and `receiving_event_count`.
+  - **Scope:** only records whose document an investigation of the delegated case has read,
+    as for every Records tool.
+- **Not changed:**
+  - **The explanation model's tools:** still only `search_case_evidence`. It reads the
+    evidence the findings cite, which includes the events they applied.
+  - **The recordings:** the cassettes record only that search, and every one still replays
+    case by case.
+- docs/receiving-disposition.md, section 10, had said the cassettes bind the receipt-lines
+  output; it now says what they record.
+- Test: `test_a_later_rejection_reaches_records_mcp_once_the_case_has_read_it`. It and the
+  discovery test fail without the change ("Unknown tool").
+- Unit 927, integration 326, `make eval-replay-check` reproduces every recording.
 
 ### 2026-11-23: PRs #47 to #50 merged; a timing flake on `main` (PR #53)
 - PRs #47, #48 and #49 merged on 22 November as `eef3ab1`, `bd36c7a` and `8aef184`, and
