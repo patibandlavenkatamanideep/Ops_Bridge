@@ -183,10 +183,10 @@ export function ReceivingPanel({ tenant, caseId }: { tenant: string; caseId: str
                       {c.reason ? `; reason given: ${c.reason}` : ""}
                       {(c.fields ?? []).length > 0 && (
                         <ul aria-label={`Values that differ: ${c.document_title}`}>
-                          {(c.fields ?? []).map((f) => (
-                            <li key={`${f.record_key} ${f.field_path}`}>
-                              <span className="mono small">{f.field_path}</span>{" "}
-                              <span className="muted small">({f.record_key})</span>: {f.before ?? "none"} → {f.after ?? "none"}
+                          {(c.fields ?? []).map((f, j) => (
+                            <li key={`${j}-${f.record}-${f.field_path}`} title={f.record_key}>
+                              {f.record}: <span className="mono small">{f.field_path}</span>{" "}
+                              {f.before ?? "none"} → {f.after ?? "none"}
                             </li>
                           ))}
                           {c.fields_not_shown > 0 && <li className="muted">and {c.fields_not_shown} more</li>}
