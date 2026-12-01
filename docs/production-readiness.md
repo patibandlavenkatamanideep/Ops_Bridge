@@ -130,6 +130,14 @@ runs on it (46220326730) and on `6829afa` (PR #52; 46220354912) passed every job
 image gate included. `9558cd2` (Dependabot's #54), merged before them, had failed only that
 job.
 
+On 30 November a third HIGH advisory stopped the image gate the same way: CVE-2026-85091 (zlib,
+a heap buffer overflow in `gz_vacate()`), fixed in Debian's 1:1.2.13.dfsg-1+deb12u1. The base
+carries 1:1.2.13.dfsg-1, in its build of 24 November too. The first failure was `main`'s push
+run on PR #55's merge, `d3af9ff` (46371732245). #55's own head and #57's had passed the scan on
+29 November (runs 46221979874 and 46249387846). The runtime image pins `zlib1g` to the fixed
+version beside the PAM and zstd pins, which are unchanged. A release built from `6829afa` would
+now fail the same scan, so that commit no longer qualifies.
+
 Phases D–G need what only the owner can give: a source, export and reviewer; a cloud
 account and spend ceiling; a model budget; operator sessions. Nothing was assumed for them
 (see "Needs the owner" in the work plan).
