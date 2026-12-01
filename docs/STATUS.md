@@ -13,7 +13,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 | Level | State |
 |---|---|
-| Local | Built and verified on macOS: unit 928 passed (5 Linux-only skipped, and the live tests), integration 330 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
+| Local | Built and verified on macOS: unit 938 passed (5 Linux-only skipped, and the live tests), integration 331 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
 | Hosted CI | Passing on `main` at `6829afa` (run 46220354912). On `623b928` and `9558cd2`, 28 November, every job passed but the image gate, on two new Debian advisories, until PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
 | Real model | Not evaluated: no credential, budget or labellers; the deterministic mock only |
 | Task tracker | Contract-tested against a fake of GitHub's API; no live write |
@@ -93,9 +93,11 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   recordings keep their versions and order, and an out-of-order replay fails closed.
 - Evidence that changes after approval stops the dispatch. With PR #57, the Receiving tab
   lists what changed since each approval: documents added or no longer current, revisions
-  with the values that differ, and corrections. A revision's lines are paired by their
-  position in the document, so an inserted line shows every later one as changed. Operations
-  refused before migration 0026 keep their reasons only in the audit log.
+  with the values that differ, and corrections. A revision's records are paired by the
+  identifiers the document gives them (line numbers, a receipt row's PO line, an event's ID),
+  so an inserted line is the only change listed. A document that renumbers its lines is read
+  as it says. Operations refused before migration 0026 keep their reasons only in the audit
+  log.
 - A pilot tenant is provisioned with `tenant-provision` from a spec file. It has been run only
   against the local database and synthetic specs, never against an organization's identity
   provider.
