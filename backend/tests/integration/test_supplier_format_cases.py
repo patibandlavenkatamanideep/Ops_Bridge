@@ -11,6 +11,9 @@ its label:
 - for an invoice that must not be read, the problem that stopped it, in the case and in the
   preflight.
 
+Differences found after a set's labels were frozen are listed in its errata file
+(fixtures/supplier-formats/<set>-errata.yaml) and held as observed.
+
 With OPSBRIDGE_FORMAT_RESULTS=<dir>, each set's observations are written to
 <dir>/<corpus id>.json before anything is asserted, so a run on code without the layout's
 mapping records what that code does (the baseline in docs/pilot/supplier-format.md).
@@ -36,6 +39,7 @@ from opsbridge.pilot.format_cases import (
     FRESH,
     ORG,
     FormatCase,
+    load_errata,
     load_set,
     write_format_export,
 )
@@ -66,8 +70,8 @@ def _invoice_fields(st: dict[str, Any], case_id: str) -> dict[str, dict[str, lis
 
 def _observe(
     st: dict[str, Any], c: FormatCase, preflight: dict[str, Any]
-) -> tuple[dict[str, Any], list[str]]:
-    """What the case shows, and how it differs from its label."""
+) -> tuple[dict[str, Any], list[tuple[str, str]]]:
+    """What the case shows, and how it differs from its label: (check, what was seen)."""
     e = c.expected
     case_id = open_case(st, WHO, ORG, c.scenario.invoice.number)
     iv = investigate(st, case_id)
@@ -130,19 +134,28 @@ def _observe(
         "checks": checks,
     }
     wrong = [
-        f"{c.id}: {what}"
-        for what, bad in [
-            (f"fields {values_ok}/{len(expected_fields)}", values_ok < len(expected_fields)),
-            (f"lines {locators_ok}/{len(expected_fields)}", locators_ok < len(expected_fields)),
+        (check, seen)
+        for check, seen, bad in [
+            ("fields", f"{values_ok}/{len(expected_fields)}", values_ok < len(expected_fields)),
             (
-                f"next step {(iv['outcome'], next_action, rec.get('assignee_group'))}",
+                "locators",
+                f"{locators_ok}/{len(expected_fields)}",
+                locators_ok < len(expected_fields),
+            ),
+            (
+                "next_step",
+                f"{(iv['outcome'], next_action, rec.get('assignee_group'))}",
                 not checks["next_step"],
             ),
-            (f"codes {codes}", not checks["codes"]),
-            (f"asks: {summary!r}", checks["asks"] is False),
-            (f"cites {sorted(cited)}", checks["cites"] is False),
-            (f"stops: {[summary, *own]}", checks["stops"] is False),
-            ("a citation is not valid", checks["citations"][0] != checks["citations"][1]),
+            ("codes", f"{codes}", not checks["codes"]),
+            ("asks", f"{summary!r}", checks["asks"] is False),
+            ("cites", f"{sorted(cited)}", checks["cites"] is False),
+            ("stops", f"{[summary, *own]}", checks["stops"] is False),
+            (
+                "citations",
+                f"{checks['citations']}",
+                checks["citations"][0] != checks["citations"][1],
+            ),
         ]
         if bad
     ]
@@ -169,7 +182,7 @@ def test_the_supplier_format_cases_from_export_to_case(
         for c in cases.cases:
             seen, diff = _observe(st, c, preflight)
             observed.append(seen)
-            wrong += diff
+            wrong += [(c.id, check, what) for check, what in diff]
     finally:
         deps.purchasing_for = original
 
@@ -180,4 +193,16 @@ def test_the_supplier_format_cases_from_export_to_case(
             json.dumps({"corpus": cases.corpus_id, "cases": observed}, indent=2) + "\n",
             encoding="utf-8",
         )
-    assert not wrong, "\n".join(wrong)
+    # A difference in the set's errata is held as observed; any other fails, and so does an
+    # erratum whose case now agrees with its label (the entry is then out of date).
+    errata = load_errata(path)
+    unexpected = [
+        f"{cid}: {check}: {what}" for cid, check, what in wrong if (cid, check) not in errata
+    ]
+    held = {(cid, check) for cid, check, _ in wrong}
+    resolved = [
+        f"{cid}: {check} agrees with its label; remove the erratum"
+        for cid, check in errata
+        if (cid, check) not in held
+    ]
+    assert not unexpected + resolved, "\n".join(unexpected + resolved)
