@@ -67,4 +67,17 @@ test("no answer on the rejected chairs: the case says nothing is recorded and wh
   // The demo tenant's policy names no owner for rejected goods (docs/receiving-disposition.md).
   await expect(page.locator(".finding", { hasText: "names no owner" })).toBeVisible();
   await saved(page, "har-pdf-v2-disposition-unknown");
+  await page.getByRole("tab", { name: "Receiving" }).click();
+  await expect(page.getByRole("row", { name: /^Delivered\b/ })).toContainText("20");
+  await expect(page.getByRole("row", { name: /^Accepted at receiving/ })).toContainText("18");
+  await expect(page.getByRole("row", { name: /^Rejected at receiving/ })).toContainText("2");
+});
+
+test("the supported layout reads and decides as before", async ({ page }) => {
+  await investigated(page, "INV-9728");
+  await expect(page.locator(".investigation > .facts")).toContainText("discrepancies found");
+  const next = page.locator(".state", { hasText: "Recommended next step" });
+  await expect(next).toContainText("create_follow_up_task");
+  await expect(next).toContainText("receiving");
+  await expect(page.locator(".finding", { hasText: "only 12 were delivered and accepted" })).toBeVisible();
 });
