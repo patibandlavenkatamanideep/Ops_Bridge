@@ -1,0 +1,51 @@
+# Where the fresh cases differ from their labels, found by their first evaluation run on the
+# mapping (3 December 2026, commit 45df61d; docs/pilot/supplier-format.md, section 5). The
+# labels in har-pdf-v2-fresh.yaml stay as they were written before that run (commit cb40348).
+#
+# Two kinds:
+# - label_error: the label was wrong, and the case does what the rules are documented to do;
+# - gap: the case does what rules 1.4.0 do, and that falls short of the brief's requirement.
+#
+# backend/tests/integration/test_supplier_format_cases.py holds each entry to what was
+# observed: if a case starts to agree with its label, the test fails until the entry is
+# removed. Results are reported both against the labels as written and with the label errors
+# set aside.
+schema_version: 1
+corpus_id: opsbridge-supplier-format-har-pdf-v2-fresh
+entries:
+- case: har-f08-three-lines-one-short
+  check: asks
+  kind: label_error
+  why: >-
+    The label quoted "only 3 were received". For a short delivery, rules 1.4.0 say "only 3
+    were delivered and accepted; 1 EA have not been delivered", which asks the same question
+    of receiving.
+- case: acme-f16-v1-short
+  check: asks
+  kind: label_error
+  why: The same wording error ("only 12 were received" for "only 12 were delivered and accepted").
+- case: har-f03-rejection-disputed
+  check: cites
+  kind: label_error
+  why: >-
+    The label named the claim's field `supplier_message.claim`. The supplier's sentence is
+    cited, as `supplier_message.delivered_quantity`, the field its claimed quantity is stored
+    under.
+- case: har-f01-replacement-agreed
+  check: asks
+  kind: gap
+  why: >-
+    The case cites the promise (RPL-9711) and routes to the owner, but rules 1.4.0 say "none
+    has arrived" and ask the supplier when the replacement will be delivered. The brief asks
+    for evidence that the replacements were received or accepted. "None has arrived" also
+    states more than the record shows: no replacement delivery is recorded. Changing the
+    wording is a rules change (a new rules version).
+- case: har-f03-rejection-disputed
+  check: asks
+  kind: gap
+  why: >-
+    Rules 1.4.0 have no record type for a dispute: no receiving event and no supplier claim
+    means "the rejection is disputed". The case asks the owner how the rejected units will be
+    remedied, and its note reads the supplier's "delivered all 20" as a delivered count that
+    "agrees with receiving". The brief asks the owner to reconcile the dispute with the
+    receiving record, without deciding who is right.
