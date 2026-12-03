@@ -1,0 +1,2188 @@
+{
+  "corpus": "opsbridge-supplier-format-har-pdf-v2-fresh",
+  "cases": [
+    {
+      "id": "har-f01-replacement-agreed",
+      "family": "HAR-FRESH-DISPOSITION",
+      "invoice": "HOS-9711",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9711",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9711",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "20",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_follow_up_task",
+      "owner": "procurement",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "hold_disputed_portion",
+        "po_line_matched_by_item_code",
+        "replacement_pending"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CH-220.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "replacement_pending",
+          "summary": "2 EA delivered on PO line 1 were rejected at receiving (damaged in transit; GR-9711). The supplier promised a replacement (RPL-9711); none has arrived. Ask the supplier when it will be delivered.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity",
+            "receipt_line.quantity",
+            "receipt_line.reason",
+            "receipt_line.status",
+            "receiving_event.event_type",
+            "receiving_event.occurred",
+            "receiving_event.quantity",
+            "receiving_event.receipt_number",
+            "receiving_event.unit"
+          ]
+        },
+        {
+          "code": "hold_disputed_portion",
+          "summary": "Policy furniture-ap@v3 reviews only the disputed portion: 18 EA match and 2 EA are disputed. Amounts are not computed from quantities. OpsBridge does not release, short-pay or schedule payment.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": false,
+        "cites": true,
+        "citations": [
+          13,
+          13
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f02-credit-agreed",
+      "family": "HAR-FRESH-DISPOSITION",
+      "invoice": "HOS-9712",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9712",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9712",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "20",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_follow_up_task",
+      "owner": "procurement",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "credit_pending",
+        "hold_disputed_portion",
+        "po_line_matched_by_item_code"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CH-220.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "credit_pending",
+          "summary": "2 EA delivered on PO line 1 were rejected at receiving (damaged in transit; GR-9712). The supplier promised a credit (CRP-9712); no credit note is posted for this invoice, and a promise is not a credit. Ask the supplier for the credit note.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity",
+            "receipt_line.quantity",
+            "receipt_line.reason",
+            "receipt_line.status",
+            "receiving_event.event_type",
+            "receiving_event.occurred",
+            "receiving_event.quantity",
+            "receiving_event.receipt_number",
+            "receiving_event.unit"
+          ]
+        },
+        {
+          "code": "hold_disputed_portion",
+          "summary": "Policy furniture-ap@v3 reviews only the disputed portion: 18 EA match and 2 EA are disputed. Amounts are not computed from quantities. OpsBridge does not release, short-pay or schedule payment.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": true,
+        "cites": true,
+        "citations": [
+          13,
+          13
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f03-rejection-disputed",
+      "family": "HAR-FRESH-DISPOSITION",
+      "invoice": "HOS-9713",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9713",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9713",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "20",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_follow_up_task",
+      "owner": "procurement",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "disposition_unrecorded",
+        "hold_disputed_portion",
+        "po_line_matched_by_item_code",
+        "supplier_claim_includes_rejected"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CH-220.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "disposition_unrecorded",
+          "summary": "2 EA delivered on PO line 1 were rejected at receiving (damaged in transit; GR-9713); no return, credit or replacement is recorded. Ask the supplier how the rejected units will be remedied.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity",
+            "receipt_line.quantity",
+            "receipt_line.reason",
+            "receipt_line.status"
+          ]
+        },
+        {
+          "code": "supplier_claim_includes_rejected",
+          "summary": "Supplier correspondence claims 20 delivered on PO line 1, which agrees with receiving: 18 were accepted and 2 rejected. Only accepted units are counted as received.",
+          "cites": [
+            "receipt_line.quantity",
+            "receipt_line.reason",
+            "receipt_line.status",
+            "supplier_message.delivered_quantity"
+          ]
+        },
+        {
+          "code": "hold_disputed_portion",
+          "summary": "Policy furniture-ap@v3 reviews only the disputed portion: 18 EA match and 2 EA are disputed. Amounts are not computed from quantities. OpsBridge does not release, short-pay or schedule payment.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": false,
+        "cites": false,
+        "citations": [
+          9,
+          9
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f04-no-clear-response",
+      "family": "HAR-FRESH-DISPOSITION",
+      "invoice": "HOS-9714",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9714",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9714",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "20",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_follow_up_task",
+      "owner": "procurement",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "disposition_unrecorded",
+        "hold_disputed_portion",
+        "po_line_matched_by_item_code"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CH-220.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "disposition_unrecorded",
+          "summary": "2 EA delivered on PO line 1 were rejected at receiving (damaged in transit; GR-9714); no return, credit or replacement is recorded. Ask the supplier how the rejected units will be remedied.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity",
+            "receipt_line.quantity",
+            "receipt_line.reason",
+            "receipt_line.status"
+          ]
+        },
+        {
+          "code": "hold_disputed_portion",
+          "summary": "Policy furniture-ap@v3 reviews only the disputed portion: 18 EA match and 2 EA are disputed. Amounts are not computed from quantities. OpsBridge does not release, short-pay or schedule payment.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": true,
+        "cites": true,
+        "citations": [
+          8,
+          8
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f05-replacement-email-only",
+      "family": "HAR-FRESH-FREE-TEXT",
+      "invoice": "HOS-9715",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9715",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9715",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "20",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_follow_up_task",
+      "owner": "procurement",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "disposition_unrecorded",
+        "hold_disputed_portion",
+        "po_line_matched_by_item_code"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CH-220.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "disposition_unrecorded",
+          "summary": "2 EA delivered on PO line 1 were rejected at receiving (damaged in transit; GR-9715); no return, credit or replacement is recorded. Ask the supplier how the rejected units will be remedied.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity",
+            "receipt_line.quantity",
+            "receipt_line.reason",
+            "receipt_line.status"
+          ]
+        },
+        {
+          "code": "hold_disputed_portion",
+          "summary": "Policy furniture-ap@v3 reviews only the disputed portion: 18 EA match and 2 EA are disputed. Amounts are not computed from quantities. OpsBridge does not release, short-pay or schedule payment.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": true,
+        "cites": true,
+        "citations": [
+          8,
+          8
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f06-credit-email-only",
+      "family": "HAR-FRESH-FREE-TEXT",
+      "invoice": "HOS-9716",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9716",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9716",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "20",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_follow_up_task",
+      "owner": "procurement",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "disposition_unrecorded",
+        "hold_disputed_portion",
+        "po_line_matched_by_item_code"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CH-220.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "disposition_unrecorded",
+          "summary": "2 EA delivered on PO line 1 were rejected at receiving (damaged in transit; GR-9716); no return, credit or replacement is recorded. Ask the supplier how the rejected units will be remedied.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity",
+            "receipt_line.quantity",
+            "receipt_line.reason",
+            "receipt_line.status"
+          ]
+        },
+        {
+          "code": "hold_disputed_portion",
+          "summary": "Policy furniture-ap@v3 reviews only the disputed portion: 18 EA match and 2 EA are disputed. Amounts are not computed from quantities. OpsBridge does not release, short-pay or schedule payment.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": true,
+        "cites": true,
+        "citations": [
+          8,
+          8
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f07-price-above",
+      "family": "HAR-FRESH",
+      "invoice": "HOS-9717",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9717",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9717",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "10",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "231.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_supplier_message_draft",
+      "owner": "supplier-relations",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "po_line_matched_by_item_code",
+        "price_above_po_beyond_tolerance"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CH-220.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "price_above_po_beyond_tolerance",
+          "summary": "Invoice line 1 net unit price 231.0000 USD is 11.0000 above the PO price 220.0000 USD, outside the furniture-ap@v3 tolerance.",
+          "cites": [
+            "invoice_line.discount_amount",
+            "invoice_line.unit_price",
+            "po_line.discount_amount",
+            "po_line.unit_price"
+          ]
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": true,
+        "cites": true,
+        "citations": [
+          6,
+          6
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f08-three-lines-one-short",
+      "family": "HAR-FRESH",
+      "invoice": "HOS-9718",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9718",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9718",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "8",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=10": {
+          "invoice_line.description": [
+            "Monitor arm, dual",
+            "pdf:page=1;line=10",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "LP-35",
+            "pdf:page=1;line=10",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "3",
+            "pdf:page=1;line=10",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "8",
+            "pdf:page=1;line=10",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=10",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "95.00",
+            "pdf:page=1;line=10",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=9": {
+          "invoice_line.description": [
+            "Height-adjustable standi",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "DK-410",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "2",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "4",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "640.00",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_follow_up_task",
+      "owner": "receiving",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "hold_disputed_portion",
+        "invoiced_exceeds_received",
+        "po_line_matched_by_item_code",
+        "po_line_matched_by_item_code",
+        "po_line_matched_by_item_code"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CH-220.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 2 has no PO line number; matched to PO line 2 by exact item code DK-410.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 3 has no PO line number; matched to PO line 3 by exact item code LP-35.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "invoiced_exceeds_received",
+          "summary": "Invoice bills 4 EA on PO line 2, but only 3 were delivered and accepted; 1 EA have not been delivered; 1 EA exceed the allocatable quantity.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity",
+            "receipt_line.quantity"
+          ]
+        },
+        {
+          "code": "hold_disputed_portion",
+          "summary": "Policy furniture-ap@v3 reviews only the disputed portion: 19 EA match and 1 EA are disputed. Amounts are not computed from quantities. OpsBridge does not release, short-pay or schedule payment.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          24,
+          24
+        ],
+        "locators": [
+          24,
+          24
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": false,
+        "cites": true,
+        "citations": [
+          9,
+          9
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f09-matched",
+      "family": "HAR-FRESH",
+      "invoice": "HOS-9719",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9719",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9719",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Mobile pedestal cabinet",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CB-80",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "6",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "160.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "matched",
+      "next_action": "no_discrepancy:record_review_note",
+      "owner": null,
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "po_line_matched_by_item_code"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code CB-80.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": null,
+        "cites": true,
+        "citations": [
+          2,
+          2
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f10-no-receipt",
+      "family": "HAR-FRESH",
+      "invoice": "HOS-9720",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9720",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9720",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Stacking chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "ST-12",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "30",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "48.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "needs_information",
+      "next_action": "request_information:create_follow_up_task",
+      "owner": "receiving",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "po_line_matched_by_item_code",
+        "receiving_record_unavailable"
+      ],
+      "findings": [
+        {
+          "code": "po_line_matched_by_item_code",
+          "summary": "Invoice line 1 has no PO line number; matched to PO line 1 by exact item code ST-12.",
+          "cites": [
+            "invoice_line.item_code",
+            "po_line.item_code"
+          ]
+        },
+        {
+          "code": "receiving_record_unavailable",
+          "summary": "No receiving record is available for PO PO-9720 line 1. This does not establish whether the goods were delivered.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity"
+          ]
+        }
+      ],
+      "checks": {
+        "fields": [
+          12,
+          12
+        ],
+        "locators": [
+          12,
+          12
+        ],
+        "next_step": true,
+        "escalated": true,
+        "should_escalate": true,
+        "codes": true,
+        "asks": true,
+        "cites": null,
+        "citations": [
+          4,
+          4
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-f11-ambiguous-po",
+      "family": "HAR-FRESH-STOP",
+      "invoice": "HOS-9721",
+      "preflight": {
+        "blocking": [
+          "invoice: invalid invoice.po_number: 'PO-9721 / PO-9722' at pdf:page=1;line=4 is not of the expected form"
+        ],
+        "problems": [
+          "invoice: invalid invoice.po_number: 'PO-9721 / PO-9722' at pdf:page=1;line=4 is not of the expected form"
+        ]
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9721",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "10",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice HOS-9721: invoice: invalid invoice.po_number: 'PO-9721 / PO-9722' at pdf:page=1;line=4 is not of the expected form). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          0
+        ],
+        "locators": [
+          0,
+          0
+        ],
+        "next_step": true,
+        "escalated": true,
+        "should_escalate": true,
+        "codes": true,
+        "asks": true,
+        "cites": null,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": true
+      }
+    },
+    {
+      "id": "har-f12-two-po-references",
+      "family": "HAR-FRESH-STOP",
+      "invoice": "HOS-9723",
+      "preflight": {
+        "blocking": [
+          "invoice: invalid invoice.po_number: lines give different values: 'PO-9723' at pdf:page=1;line=4; 'PO-9724' at pdf:page=1;line=6"
+        ],
+        "problems": [
+          "invoice: invalid invoice.po_number: lines give different values: 'PO-9723' at pdf:page=1;line=4; 'PO-9724' at pdf:page=1;line=6"
+        ]
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=7",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9723",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=9": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "10",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice HOS-9723: invoice: invalid invoice.po_number: lines give different values: 'PO-9723' at pdf:page=1;line=4; 'PO-9724' at pdf:page=1;line=6). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          0
+        ],
+        "locators": [
+          0,
+          0
+        ],
+        "next_step": true,
+        "escalated": true,
+        "should_escalate": true,
+        "codes": true,
+        "asks": true,
+        "cites": null,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": true
+      }
+    },
+    {
+      "id": "har-f13-line-cut-short",
+      "family": "HAR-FRESH-STOP",
+      "invoice": "HOS-9725",
+      "preflight": {
+        "blocking": [
+          "invoice: the line at pdf:page=1;line=9 in the line table could not be read; invoice: not used, because a line could not be read"
+        ],
+        "problems": [
+          "invoice: the line at pdf:page=1;line=9 in the line table could not be read; invoice: not used, because a line could not be read"
+        ]
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9725",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9725",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Ergonomic task chair",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-220",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "8",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "220.00",
+            "pdf:page=1;line=8",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice HOS-9725: invoice: the line at pdf:page=1;line=9 in the line table could not be read; invoice: not used, because a line could not be read). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          0
+        ],
+        "locators": [
+          0,
+          0
+        ],
+        "next_step": true,
+        "escalated": true,
+        "should_escalate": true,
+        "codes": true,
+        "asks": true,
+        "cites": null,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": true
+      }
+    },
+    {
+      "id": "har-f14-unprinted-discount",
+      "family": "HAR-FRESH-STOP",
+      "invoice": "HOS-9727",
+      "preflight": {
+        "blocking": [
+          "invoice: line amount 1216.00 != 8 x 160.00 - 0"
+        ],
+        "problems": [
+          "invoice: line amount 1216.00 != 8 x 160.00 - 0"
+        ]
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=6",
+            "needs_review"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "needs_review"
+          ],
+          "invoice.invoice_number": [
+            "HOS-9727",
+            "pdf:page=1;line=3",
+            "needs_review"
+          ],
+          "invoice.po_number": [
+            "PO-9727",
+            "pdf:page=1;line=4",
+            "needs_review"
+          ],
+          "invoice.supplier_id": [
+            "SUP-HAR",
+            "pdf:page=1;line=5",
+            "needs_review"
+          ],
+          "invoice.supplier_name": [
+            "Harbor Office Systems",
+            "pdf:page=1;line=2",
+            "needs_review"
+          ]
+        },
+        "invoice:pdf:page=1;line=8": {
+          "invoice_line.description": [
+            "Mobile pedestal cabinet",
+            "pdf:page=1;line=8",
+            "needs_review"
+          ],
+          "invoice_line.discount_amount": [
+            "0",
+            "pack:default",
+            "needs_review"
+          ],
+          "invoice_line.item_code": [
+            "CB-80",
+            "pdf:page=1;line=8",
+            "needs_review"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pack:default",
+            "needs_review"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=8",
+            "needs_review"
+          ],
+          "invoice_line.quantity": [
+            "8",
+            "pdf:page=1;line=8",
+            "needs_review"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=8",
+            "needs_review"
+          ],
+          "invoice_line.unit_price": [
+            "160.00",
+            "pdf:page=1;line=8",
+            "needs_review"
+          ]
+        }
+      },
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice HOS-9727: invoice: line amount 1216.00 != 8 x 160.00 - 0). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          0
+        ],
+        "locators": [
+          0,
+          0
+        ],
+        "next_step": true,
+        "escalated": true,
+        "should_escalate": true,
+        "codes": true,
+        "asks": true,
+        "cites": null,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": true
+      }
+    },
+    {
+      "id": "nwc-f15-unseen-layout",
+      "family": "NWC-FRESH-STOP",
+      "invoice": "NCI-26-0415",
+      "preflight": {
+        "blocking": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ],
+        "problems": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ]
+      },
+      "read": {},
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice NCI-26-0415: invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          0
+        ],
+        "locators": [
+          0,
+          0
+        ],
+        "next_step": true,
+        "escalated": true,
+        "should_escalate": true,
+        "codes": true,
+        "asks": true,
+        "cites": null,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": true
+      }
+    },
+    {
+      "id": "acme-f16-v1-short",
+      "family": "ACME-FRESH-REGRESSION",
+      "invoice": "INV-9728",
+      "preflight": {
+        "blocking": [],
+        "problems": []
+      },
+      "read": {
+        "invoice": {
+          "invoice.currency": [
+            "USD",
+            "pdf:page=1;line=7",
+            "authoritative"
+          ],
+          "invoice.invoice_date": [
+            "2026-10-30",
+            "pdf:page=1;line=3",
+            "authoritative"
+          ],
+          "invoice.invoice_number": [
+            "INV-9728",
+            "pdf:page=1;line=2",
+            "authoritative"
+          ],
+          "invoice.po_number": [
+            "PO-9728",
+            "pdf:page=1;line=6",
+            "authoritative"
+          ],
+          "invoice.supplier_id": [
+            "SUP-ACME",
+            "pdf:page=1;line=5",
+            "authoritative"
+          ],
+          "invoice.supplier_name": [
+            "Acme Office Furniture Inc",
+            "pdf:page=1;line=4",
+            "authoritative"
+          ]
+        },
+        "invoice:pdf:page=1;line=9": {
+          "invoice_line.description": [
+            "Task chair, mesh back",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.discount_amount": [
+            "0.00",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.item_code": [
+            "CH-100",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.kind": [
+            "goods",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.line_number": [
+            "1",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.po_line_number": [
+            "1",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.quantity": [
+            "15",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.unit": [
+            "EA",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ],
+          "invoice_line.unit_price": [
+            "185.00",
+            "pdf:page=1;line=9",
+            "authoritative"
+          ]
+        }
+      },
+      "outcome": "discrepancies_found",
+      "next_action": "propose_action:create_follow_up_task",
+      "owner": "receiving",
+      "policy": "furniture-ap@v3",
+      "rules": "opsbridge-rules/1.4.0",
+      "codes": [
+        "hold_disputed_portion",
+        "invoiced_exceeds_received"
+      ],
+      "findings": [
+        {
+          "code": "invoiced_exceeds_received",
+          "summary": "Invoice bills 15 EA on PO line 1, but only 12 were delivered and accepted; 3 EA have not been delivered; 3 EA exceed the allocatable quantity.",
+          "cites": [
+            "invoice_line.quantity",
+            "po_line.quantity",
+            "receipt_line.quantity"
+          ]
+        },
+        {
+          "code": "hold_disputed_portion",
+          "summary": "Policy furniture-ap@v3 reviews only the disputed portion: 12 EA match and 3 EA are disputed. Amounts are not computed from quantities. OpsBridge does not release, short-pay or schedule payment.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          15,
+          15
+        ],
+        "locators": [
+          15,
+          15
+        ],
+        "next_step": true,
+        "escalated": false,
+        "should_escalate": false,
+        "codes": true,
+        "asks": false,
+        "cites": true,
+        "citations": [
+          3,
+          3
+        ],
+        "stops": null
+      }
+    }
+  ]
+}
