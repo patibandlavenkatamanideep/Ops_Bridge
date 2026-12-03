@@ -88,6 +88,7 @@ def check_export(
     po_spec = pack.sources.get("purchase_order")
     status: Counter[str] = Counter()
     loaded: Counter[str] = Counter()  # records read and mapped without a problem
+    layouts: Counter[str] = Counter()  # PDF text documents, by the layout that read them
     problems: list[dict[str, str]] = []
     named: list[tuple[str, str, str]] = []  # invoice collection, key, the PO it names
     invoices: dict[tuple[str, str], str | None] = {}  # invoice -> the PO its case reads
@@ -131,6 +132,8 @@ def check_export(
             parsed,
             DocRef(f"{collection}/{key}", "export-check", fetched.etag or ""),
         )
+        if pack.sources[record_type].format == "pdf_text":
+            layouts[mapped.layout or "the source's own"] += 1
         if mapped.problems:
             status["needs_review"] += 1
             problem(collection, key, "; ".join(mapped.problems))
@@ -173,6 +176,7 @@ def check_export(
         "records": len(listed),
         "status": dict(status),
         "loaded": dict(sorted(loaded.items())),
+        "layouts": dict(sorted(layouts.items())),
         "problems": problems,
         "cases": _cases(source, pack, listed, invoices, own, _unresolved(receipt_numbers, events)),
         "unlinked": _unlinked(source, pack, listed),
