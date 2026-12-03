@@ -1,9 +1,9 @@
 # OpsBridge status
 
-Last updated 2026-11-29. `main` is at `6829afa`, PR #52's merge of 28 November, after PR
-#56's (`d6bebd5`), Dependabot's #54 (`9558cd2`) and PR #53's (`623b928`). CI passed every job
-on `6829afa` (run 46220354912). On `623b928` and `9558cd2` the image gate alone had failed, on
-two new Debian advisories, until #56 pinned the fixed packages.
+Last updated 2026-11-30. `main` is at `1108dc3`, PR #58's merge of 1 December (UTC), and its
+push run (46566480945) passed every job. PR #58 pins the fix for a new HIGH advisory in zlib,
+CVE-2026-85091, which had failed the image gate on PR #55's merge (`d3af9ff`) and PR #57's
+(`a8bd503`) on 30 November.
 
 This page says what is true now. The journal of how it got here, 14 October to 5 November, is
 [docs/status-history.md](status-history.md); findings, evidence and blockers per review are in
@@ -14,14 +14,14 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 | Level | State |
 |---|---|
 | Local | Built and verified on macOS: unit 938 passed (5 Linux-only skipped, and the live tests), integration 331 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
-| Hosted CI | Passing on `main` at `6829afa` (run 46220354912). On `623b928` and `9558cd2`, 28 November, every job passed but the image gate, on two new Debian advisories, until PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
+| Hosted CI | Passing on `main` at `1108dc3` (run 46566480945; PR #58). On `d3af9ff` and `a8bd503`, 30 November, every job passed but the image gate, on a new zlib advisory that PR #58 pins the fix for, as on 28 November before PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
 | Real model | Not evaluated: no credential, budget or labellers; the deterministic mock only |
 | Task tracker | Contract-tested against a fake of GitHub's API; no live write |
 | Purchasing source | The simulator and hand-written exports only; no customer system or export has been read |
 | Receiving and disposition | Implemented and tested on synthetic data (rules `opsbridge-rules/1.4.0`, docs/receiving-disposition.md): delivered, accepted and rejected kept apart; late rejections, returns, replacements and credits; a stale approval refused at both write boundaries. No organization's receiving data read; no reviewer has judged the questions or owners; no shipped policy names a disposition owner (a labelled synthetic version does, for tests only) |
 | Staging | Not provisioned. The runtime depends on a parser-sandbox check on AWS (docs/deployment.md) |
 | Pilot | Not started. Prepared and checked on synthetic data: protocol `opsbridge-pilot/2`, a per-case export check, and a rules-only dry run with outbound writes disabled (docs/pilot/quickstart.md). The external first pass is blocked: no authorized export, reviewer or authorization |
-| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `6829afa`, checked in a clean worktree of it. It carries #56's pins, and its CI image job, the build and scan the release repeats, passed. `53da540`, qualified on 23 November, no longer qualifies: its image fails the scan. The tag `v0.1.0-alpha.1` goes on `6829afa`, or on a later head checked again; pushing it is the owner's |
+| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `1108dc3` (PR #58), checked in a clean worktree of it on 1 December (UTC). `6829afa`, which passed them on 28 November, no longer qualifies: a release built from it fails the vulnerability scan on CVE-2026-85091 (zlib), as one from `53da540` fails on the 28 November advisories. The tag `v0.1.0-alpha.1` goes on `1108dc3`; pushing it is the owner's |
 
 ## Open work in the repository
 
@@ -48,16 +48,18 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   - **PR #52** (pilot tenant provisioning) as `6829afa`: `tenant-provision` creates one
     organization's tenant, never a demo tenant, from a spec file, in one audited
     transaction.
-- **PR #55** (receiving events through Records MCP), open and up to date with `main`:
-  `records/2` adds `get_receiving_events`, and receipt lines carry their reason and a count
-  of the PO's later events. Scoped to the case like every Records tool; the explanation
-  model's tools are unchanged.
-- **PR #57** (what changed since approval, and why nothing was sent; stacked on #55): an
-  operation refused before dispatch keeps its reasons (`refusal_reasons`, migration 0026),
-  and the API and the Proposals tab show them. The Receiving tab's "since approval" lists a
-  revised document with the values that differ, and a correction made after the approval.
-  When the evidence is unchanged but the write was refused, it says why instead of
-  "nothing".
+- **Merged on 30 November:**
+  - **PR #55** (receiving events through Records MCP) as `d3af9ff`: `records/2` adds
+    `get_receiving_events`, and receipt lines carry their reason and a count of the PO's
+    later events;
+  - **PR #57** (what changed since approval, and why nothing was sent) as `a8bd503`: an
+    operation refused before dispatch keeps its reasons (`refusal_reasons`, migration 0026),
+    and "since approval" lists revisions with the values that differ, and corrections.
+- **Merged on 1 December (UTC):** **PR #58** as `1108dc3`: a new HIGH advisory,
+  CVE-2026-85091 (zlib), had failed the image gate on every new run since 30 November. The
+  base carries no fix yet, so the runtime image pins `zlib1g` to Debian's, beside #56's pins.
+- **PR #59**: the pilot quickstart re-checked from a clean clone of `main`; the dry-run test
+  covers all five rehearsal cases; these records. Up to date with `main` (#58 merged in).
 - **Dependabot:** #51 (npm minor and patch), #43 (actions), and the older frontend majors
   #12, #10 and #9. The ruleset requires a branch up to date before it merges ("Update
   branch").
@@ -91,7 +93,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   with (1.1.0, 1.2.0), a document's read problems were listed only on its first read in a run.
   New runs (`investigation/1.3.0` and later) list the stored reason on every read; the
   recordings keep their versions and order, and an out-of-order replay fails closed.
-- Evidence that changes after approval stops the dispatch. With PR #57, the Receiving tab
+- Evidence that changes after approval stops the dispatch. Since PR #57, the Receiving tab
   lists what changed since each approval: documents added or no longer current, revisions
   with the values that differ, and corrections. A revision's records are paired by the
   identifiers the document gives them (line numbers, a receipt row's PO line, an event's ID),
@@ -115,10 +117,9 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 ## Next executable task
 
-1. Owner: merge PR #55 after its green run, then PR #57 after "Update branch" and a green
-   run. Push `v0.1.0-alpha.1` when ready: on `6829afa`, where every release check passes,
-   or on a later merge once its push run passes and the checks are run again there
-   (`release_check.py`).
+1. Owner: merge PR #59. Push `v0.1.0-alpha.1` on `1108dc3`, where the release checks pass
+   (`release_check.py`); not on `6829afa`, whose image now fails the scan. Then the Dependabot
+   PRs, each after "Update branch".
 2. Owner: the pilot's inputs above: an authorized, sanitized export, one AP or procurement
    reviewer and written authorization. Then follow docs/pilot/quickstart.md, section 6
    (pre-registration first).
@@ -131,6 +132,24 @@ This page says what is true now. The journal of how it got here, 14 October to 5
    preparation already done. New findings get a regression test first, as before.
 
 ## Recent entries
+
+### 2026-11-30: PRs #55, #57 and #58 merged; a zlib advisory and its pin; the dry run re-checked (PR #59)
+- PR #55 merged as `d3af9ff` and PR #57 as `a8bd503`. `main`'s runs on both passed every job
+  but the image gate: Trivy found CVE-2026-85091 (zlib, HIGH, fixed in
+  1:1.2.13.dfsg-1+deb12u1) in the base image, whose newest build (24 November) has the old
+  version. #55's and #57's heads had passed the scan on 29 November. A release built from
+  `6829afa` would fail the same scan, so that commit no longer qualifies.
+- PR #58 pins `zlib1g`. It merged as `1108dc3` on 1 December (UTC). `main`'s push run on it
+  (46566480945) passed all four jobs on the first attempt, and `release_check.py versions`,
+  `describe` and `ci` pass there, checked in a clean worktree of it. The tag goes on
+  `1108dc3`.
+- The pilot quickstart, walked from a clean clone of `main` at `a8bd503` with the local demo
+  database: every step's output was as written, including the five cases in Chromium, INV-8401's
+  Receiving tab, and a refused follow-up with 0 tasks in the simulator. The 17 November
+  approvals, refused before migration 0026, read their reason from the audit log. The
+  quickstart now says what the refused follow-up shows.
+- The dry-run integration test covers all five rehearsal cases (two before): outcome, reason
+  codes, next step and the quoted sentences, and the refused follow-up's reasons.
 
 ### 2026-11-29: what changed since approval, and why nothing was sent (PR #57, after #55)
 - Before, on the stack, with a follow-up approved and its dispatch held:
