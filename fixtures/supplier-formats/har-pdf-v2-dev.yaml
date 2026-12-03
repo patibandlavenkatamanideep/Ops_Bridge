@@ -1,0 +1,252 @@
+# Development cases for the supplier invoice layout har-pdf-v2 (Harbor Office Systems' "TAX
+# INVOICE"; docs/pilot/supplier-format.md). The layout's mapping was written and tuned against
+# these four, so their results are not evidence that it reads layouts it has not seen; the
+# fresh cases (har-pdf-v2-fresh.yaml) are. Written on 3 December 2026, before the mapping
+# existed. Synthetic: Harbor Office Systems, its documents and the orders are invented.
+#
+# Format: backend/src/opsbridge/pilot/format_cases.py. Each invoice is printed by the frozen
+# renderer's har-pdf-v2 template (layout v2), or given line by line in `invoice_text` where that
+# renderer cannot print the case. `read` lists what the invoice prints and the line it is on;
+# blank lines are not counted. Labels follow `policy`.
+schema_version: 1
+corpus_id: opsbridge-supplier-format-har-pdf-v2-dev
+policy: fixtures/receiving/furniture-ap-v3-synthetic.yaml
+cases:
+- id: har-dev-1-matched
+  description: Two lines, each ordered, received and billed at 12.
+  scenario:
+    id: har-dev-1-matched
+    pack: furniture
+    family: HAR-DEV
+    template: har-pdf-v2
+    split: dev
+    description: 12 + 12 ordered, received and billed.
+    supplier: &harbor {id: SUP-HAR, name: Harbor Office Systems}
+    po:
+      number: PO-9701
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '12', unit: EA, price: '220.00'}
+      - {line: 2, item: LP-35, desc: 'Monitor arm, dual', qty: '12', unit: EA, price: '95.00'}
+    invoice:
+      number: HOS-9701
+      date: '2026-10-27'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9701
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '12', unit: EA, price: '220.00'}
+      - {line: 2, item: LP-35, desc: 'Monitor arm, dual', qty: '12', unit: EA, price: '95.00'}
+      layout: v2
+    expected: {outcome: matched, next_action: 'no_discrepancy:record_review_note'}
+  receipts:
+  - id: GR-9701
+    date: '2026-10-19'
+    lines:
+    - {line: 1, qty: '12'}
+    - {line: 2, qty: '12'}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9701, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-27', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9701, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8:
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.item_code: [CH-220, pdf:page=1;line=8]
+      invoice_line.description: [Ergonomic task chair, pdf:page=1;line=8]
+      invoice_line.quantity: ['12', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['220.00', pdf:page=1;line=8]
+    invoice:pdf:page=1;line=9:
+      invoice_line.line_number: ['2', pdf:page=1;line=9]
+      invoice_line.item_code: [LP-35, pdf:page=1;line=9]
+      invoice_line.description: ['Monitor arm, dual', pdf:page=1;line=9]
+      invoice_line.quantity: ['12', pdf:page=1;line=9]
+      invoice_line.unit: [EA, pdf:page=1;line=9]
+      invoice_line.unit_price: ['95.00', pdf:page=1;line=9]
+  expected:
+    outcome: matched
+    next_action: 'no_discrepancy:record_review_note'
+    owner: null
+    codes: [po_line_matched_by_item_code, po_line_matched_by_item_code]
+    cites: [invoice_line.item_code, po_line.item_code]
+    note: the layout prints no PO line, so each line is tied to its PO line by item code
+
+- id: har-dev-2-short
+  description: 40 stacking chairs ordered and billed; receiving accepted 36.
+  scenario:
+    id: har-dev-2-short
+    pack: furniture
+    family: HAR-DEV
+    template: har-pdf-v2
+    split: dev
+    description: 40 ordered and billed, 36 received.
+    supplier: *harbor
+    po:
+      number: PO-9702
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: ST-12, desc: Stacking chair, qty: '40', unit: EA, price: '48.00'}
+    invoice:
+      number: HOS-9702
+      date: '2026-10-28'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9702
+      lines:
+      - {line: 1, item: ST-12, desc: Stacking chair, qty: '40', unit: EA, price: '48.00'}
+      layout: v2
+    expected:
+      outcome: discrepancies_found
+      types: [quantity_mismatch]
+      next_action: 'propose_action:create_follow_up_task'
+  receipts:
+  - id: GR-9702
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '36'}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9702, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-28', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9702, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8:
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.item_code: [ST-12, pdf:page=1;line=8]
+      invoice_line.description: [Stacking chair, pdf:page=1;line=8]
+      invoice_line.quantity: ['40', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['48.00', pdf:page=1;line=8]
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: receiving
+    codes: [hold_disputed_portion, invoiced_exceeds_received, po_line_matched_by_item_code]
+    finding: invoiced_exceeds_received
+    asks: [only 36 were received]
+    cites: [invoice_line.quantity, receipt_line.quantity, po_line.quantity]
+    note: 4 not received; receiving is asked to confirm the delivered quantity
+
+- id: har-dev-3-blank-article
+  description: The invoice line prints no article code, and the layout prints no PO line.
+  scenario:
+    id: har-dev-3-blank-article
+    pack: furniture
+    family: HAR-DEV
+    template: har-pdf-v2
+    split: dev
+    description: 6 ordered, received and billed; the invoice line names no article.
+    supplier: *harbor
+    po:
+      number: PO-9703
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '6', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9703
+      date: '2026-10-29'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9703
+      lines:
+      - {line: 1, desc: Ergonomic task chair, qty: '6', unit: EA, price: '220.00'}
+      layout: v2
+    expected: {outcome: manual_review, next_action: 'escalate:assign_case'}
+  receipts:
+  - id: GR-9703
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '6'}
+  invoice_text:
+  - TAX INVOICE
+  - Harbor Office Systems
+  - 'Document number: HOS-9703    Date of issue: 29/10/2026'
+  - 'Customer order: PO-9703'
+  - 'Supplier code: SUP-HAR'
+  - Amounts in USD
+  - ''
+  - Pos  Article     Description               Qty    Unit  Price      Net
+  - 1               Ergonomic task chair          6  EA       220.00    1320.00
+  - ''
+  - Total due USD 1320.00
+  - Synthetic document for testing.
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9703, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-29', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9703, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8:
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.description: [Ergonomic task chair, pdf:page=1;line=8]
+      invoice_line.quantity: ['6', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['220.00', pdf:page=1;line=8]
+  expected:
+    outcome: manual_review
+    next_action: 'escalate:assign_case'
+    owner: ap-review
+    codes: [po_line_unresolved]
+    finding: po_line_unresolved
+    note: nothing ties the line to a PO line, and the description is not used to guess one
+
+- id: har-dev-4-blank-unit
+  description: The invoice line prints no unit.
+  scenario:
+    id: har-dev-4-blank-unit
+    pack: furniture
+    family: HAR-DEV
+    template: har-pdf-v2
+    split: dev
+    description: 24 ordered, received and billed; the invoice line has no unit.
+    supplier: *harbor
+    po:
+      number: PO-9704
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: ST-12, desc: Stacking chair, qty: '24', unit: EA, price: '48.00'}
+    invoice:
+      number: HOS-9704
+      date: '2026-10-29'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9704
+      lines:
+      - {line: 1, item: ST-12, desc: Stacking chair, qty: '24', unit: EA, price: '48.00'}
+      layout: v2
+    expected: {outcome: manual_review, next_action: 'escalate:assign_case'}
+  receipts:
+  - id: GR-9704
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '24'}
+  invoice_text:
+  - TAX INVOICE
+  - Harbor Office Systems
+  - 'Document number: HOS-9704    Date of issue: 29/10/2026'
+  - 'Customer order: PO-9704'
+  - 'Supplier code: SUP-HAR'
+  - Amounts in USD
+  - ''
+  - Pos  Article     Description               Qty    Unit  Price      Net
+  - 1    ST-12      Stacking chair               24            48.00    1152.00
+  - ''
+  - Total due USD 1152.00
+  - Synthetic document for testing.
+  read: {}
+  expected:
+    outcome: manual_review
+    next_action: 'escalate:assign_case'
+    owner: ap-review
+    codes: [invoice_extraction_needs_review]
+    finding: invoice_extraction_needs_review
+    stops: missing invoice_line.unit
+    note: a blank unit is not taken from the order or the description
