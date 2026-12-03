@@ -1,0 +1,205 @@
+{
+  "corpus": "opsbridge-supplier-format-har-pdf-v2-dev",
+  "cases": [
+    {
+      "id": "har-dev-1-matched",
+      "family": "HAR-DEV",
+      "invoice": "HOS-9701",
+      "preflight": {
+        "blocking": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ],
+        "problems": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ]
+      },
+      "read": {},
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice HOS-9701: invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          18
+        ],
+        "locators": [
+          0,
+          18
+        ],
+        "next_step": false,
+        "escalated": true,
+        "should_escalate": false,
+        "codes": false,
+        "asks": null,
+        "cites": false,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-dev-2-short",
+      "family": "HAR-DEV",
+      "invoice": "HOS-9702",
+      "preflight": {
+        "blocking": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ],
+        "problems": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ]
+      },
+      "read": {},
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice HOS-9702: invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          12
+        ],
+        "locators": [
+          0,
+          12
+        ],
+        "next_step": false,
+        "escalated": true,
+        "should_escalate": false,
+        "codes": false,
+        "asks": false,
+        "cites": false,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-dev-3-blank-article",
+      "family": "HAR-DEV",
+      "invoice": "HOS-9703",
+      "preflight": {
+        "blocking": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ],
+        "problems": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ]
+      },
+      "read": {},
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice HOS-9703: invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          11
+        ],
+        "locators": [
+          0,
+          11
+        ],
+        "next_step": true,
+        "escalated": true,
+        "should_escalate": true,
+        "codes": false,
+        "asks": null,
+        "cites": null,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": null
+      }
+    },
+    {
+      "id": "har-dev-4-blank-unit",
+      "family": "HAR-DEV",
+      "invoice": "HOS-9704",
+      "preflight": {
+        "blocking": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ],
+        "problems": [
+          "invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized"
+        ]
+      },
+      "read": {},
+      "outcome": "manual_review",
+      "next_action": "escalate:assign_case",
+      "owner": "ap-review",
+      "policy": "furniture-ap@v3",
+      "rules": "n/a",
+      "codes": [
+        "invoice_extraction_needs_review"
+      ],
+      "findings": [
+        {
+          "code": "invoice_extraction_needs_review",
+          "summary": "The invoice document could not be read reliably (invoice HOS-9704: invoice: missing invoice.invoice_number; invoice: missing invoice.invoice_date; invoice: missing invoice.supplier_name; invoice: missing invoice.currency; invoice: invoice total not found; invoice: no invoice lines recognized). Its values were not used; a person must review or supply a structured copy.",
+          "cites": []
+        }
+      ],
+      "checks": {
+        "fields": [
+          0,
+          0
+        ],
+        "locators": [
+          0,
+          0
+        ],
+        "next_step": true,
+        "escalated": true,
+        "should_escalate": true,
+        "codes": true,
+        "asks": null,
+        "cites": null,
+        "citations": [
+          0,
+          0
+        ],
+        "stops": false
+      }
+    }
+  ]
+}
