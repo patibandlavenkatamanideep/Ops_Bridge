@@ -1,9 +1,9 @@
 # OpsBridge status
 
-Last updated 2026-11-30. `main` is at `1108dc3`, PR #58's merge of 1 December (UTC), and its
-push run (46566480945) passed every job. PR #58 pins the fix for a new HIGH advisory in zlib,
-CVE-2026-85091, which had failed the image gate on PR #55's merge (`d3af9ff`) and PR #57's
-(`a8bd503`) on 30 November.
+Last updated 2026-12-03. `main` is at `891a2ff`, PR #59's merge of 3 December, and its push
+run (47077610580) passed every job. Before it, PR #58 (`1108dc3`, 1 December UTC) pinned the
+fix for a new HIGH advisory in zlib, CVE-2026-85091, which had failed the image gate on PR
+#55's merge (`d3af9ff`) and PR #57's (`a8bd503`) on 30 November.
 
 This page says what is true now. The journal of how it got here, 14 October to 5 November, is
 [docs/status-history.md](status-history.md); findings, evidence and blockers per review are in
@@ -14,14 +14,14 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 | Level | State |
 |---|---|
 | Local | Built and verified on macOS: unit 938 passed (5 Linux-only skipped, and the live tests), integration 331 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
-| Hosted CI | Passing on `main` at `1108dc3` (run 46566480945; PR #58). On `d3af9ff` and `a8bd503`, 30 November, every job passed but the image gate, on a new zlib advisory that PR #58 pins the fix for, as on 28 November before PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
+| Hosted CI | Passing on `main` at `891a2ff` (run 47077610580; PR #59). On `d3af9ff` and `a8bd503`, 30 November, every job passed but the image gate, on a new zlib advisory that PR #58 (`1108dc3`) pins the fix for, as on 28 November before PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
 | Real model | Not evaluated: no credential, budget or labellers; the deterministic mock only |
 | Task tracker | Contract-tested against a fake of GitHub's API; no live write |
 | Purchasing source | The simulator and hand-written exports only; no customer system or export has been read |
 | Receiving and disposition | Implemented and tested on synthetic data (rules `opsbridge-rules/1.4.0`, docs/receiving-disposition.md): delivered, accepted and rejected kept apart; late rejections, returns, replacements and credits; a stale approval refused at both write boundaries. No organization's receiving data read; no reviewer has judged the questions or owners; no shipped policy names a disposition owner (a labelled synthetic version does, for tests only) |
 | Staging | Not provisioned. The runtime depends on a parser-sandbox check on AWS (docs/deployment.md) |
 | Pilot | Not started. Prepared and checked on synthetic data: protocol `opsbridge-pilot/2`, a per-case export check, and a rules-only dry run with outbound writes disabled (docs/pilot/quickstart.md). The external first pass is blocked: no authorized export, reviewer or authorization |
-| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `1108dc3` (PR #58), checked in a clean worktree of it on 1 December (UTC). `6829afa`, which passed them on 28 November, no longer qualifies: a release built from it fails the vulnerability scan on CVE-2026-85091 (zlib), as one from `53da540` fails on the 28 November advisories. The tag `v0.1.0-alpha.1` goes on `1108dc3`; pushing it is the owner's |
+| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `891a2ff` (PR #59), checked in a clean worktree of it on 3 December, as they did on `1108dc3` (PR #58) on 1 December (UTC). `6829afa`, which passed them on 28 November, no longer qualifies: a release built from it fails the vulnerability scan on CVE-2026-85091 (zlib), as one from `53da540` fails on the 28 November advisories. The tag `v0.1.0-alpha.1` goes on `891a2ff`; pushing it is the owner's |
 
 ## Open work in the repository
 
@@ -58,10 +58,15 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 - **Merged on 1 December (UTC):** **PR #58** as `1108dc3`: a new HIGH advisory,
   CVE-2026-85091 (zlib), had failed the image gate on every new run since 30 November. The
   base carries no fix yet, so the runtime image pins `zlib1g` to Debian's, beside #56's pins.
-- **PR #59**: the pilot quickstart re-checked from a clean clone of `main`; the dry-run test
-  covers all five rehearsal cases; these records. Up to date with `main` (#58 merged in).
-- **Dependabot:** #51 (npm minor and patch), #43 (actions), and the older frontend majors
-  #12, #10 and #9. The ruleset requires a branch up to date before it merges ("Update
+- **Merged on 3 December:** **PR #59** as `891a2ff`: the pilot quickstart re-checked from a
+  clean clone of `main`; the dry-run test covers all five rehearsal cases; the records of
+  #55, #57 and #58.
+- **PR #60**: since approval, a revision's records are paired by the identifiers the document
+  gives them, not by position; these records. Up to date with `main` (#59 merged in).
+- **Dependabot:** #61 (the UI build stage's Node image), #62 (npm minor and patch; it
+  replaced #51), #63 (Python minor and patch), #64 (pypdf 6.21.4 to 7.2.0, a major
+  version), #65 (types-pyyaml), #43 (actions), and the older frontend majors #12, #10 and
+  #9. The ruleset requires a branch up to date before it merges ("Update
   branch").
 
 ## Blockers (each affects only the work that depends on it)
@@ -117,7 +122,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 ## Next executable task
 
-1. Owner: merge PR #59. Push `v0.1.0-alpha.1` on `1108dc3`, where the release checks pass
+1. Owner: merge PR #60. Push `v0.1.0-alpha.1` on `891a2ff`, where the release checks pass
    (`release_check.py`); not on `6829afa`, whose image now fails the scan. Then the Dependabot
    PRs, each after "Update branch".
 2. Owner: the pilot's inputs above: an authorized, sanitized export, one AP or procurement
@@ -132,6 +137,20 @@ This page says what is true now. The journal of how it got here, 14 October to 5
    preparation already done. New findings get a regression test first, as before.
 
 ## Recent entries
+
+### 2026-12-03: PR #59 merged; a revision's records paired by name (PR #60)
+- PR #59 merged as `891a2ff`. `main`'s push run on it (47077610580) passed all four jobs, and
+  `release_check.py versions`, `describe` and `ci` pass there, checked in a clean worktree of
+  it. #59 changed only documentation and a test, none of which the image copies. The tag
+  goes on `891a2ff`.
+- PR #60: "since approval" paired a revision's records by their position in the document,
+  so one inserted line listed every later line as changed: 9 values for a return row above
+  the approved receipt row, 13 for an invoice line printed between two others, 14 for an
+  event added on top. Records now pair by the identifiers the document gives them (a line
+  number, a receipt row's PO line, an event's ID), identical rows of one name first, and
+  each value is listed under the record's name. In each of those cases only the added
+  record is listed. A document that renumbers its lines is read as it says, and a supplier
+  message's claims still pair in order (docs/receiving-disposition.md, sections 7 and 11).
 
 ### 2026-11-30: PRs #55, #57 and #58 merged; a zlib advisory and its pin; the dry run re-checked (PR #59)
 - PR #55 merged as `d3af9ff` and PR #57 as `a8bd503`. `main`'s runs on both passed every job
