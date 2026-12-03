@@ -971,6 +971,9 @@ def _export_check(args: argparse.Namespace) -> int:
     )
     loaded = ", ".join(f"{c} {n}" for c, n in result["loaded"].items()) or "nothing"
     print(f"  loaded: {loaded}")
+    if result["layouts"]:
+        read_with = ", ".join(f"{name} {n}" for name, n in result["layouts"].items())
+        print(f"  PDF documents by the layout that read them: {read_with}")
     cases = result["cases"]
     blocked = [c for c in cases if not c["evaluable"]]
     print(
@@ -1050,6 +1053,26 @@ def _pilot_rehearsal_export(args: argparse.Namespace) -> int:
         print(f"Refusing: {exc}")
         return 2
     print(f"wrote the synthetic rehearsal export to {root} (extracted_at now; not customer data)")
+    return 0
+
+
+def _supplier_format_export(args: argparse.Namespace) -> int:
+    """The har-pdf-v2 cases (docs/pilot/supplier-format.md) as an export for the demo tenant."""
+    from datetime import UTC, datetime
+
+    from opsbridge.pilot.format_cases import DEV, FRESH, load_set, write_format_export
+    from opsbridge.pilot.rehearsal import ExportExists
+
+    cases = load_set(FRESH if args.set == "fresh" else DEV).cases
+    try:
+        root = write_format_export(cases, Path(args.out), datetime.now(UTC))
+    except ExportExists as exc:
+        print(f"Refusing: {exc}")
+        return 2
+    print(
+        f"wrote {len(cases)} synthetic {args.set} supplier-format cases to {root} "
+        "(extracted_at now; not customer data)"
+    )
     return 0
 
 
@@ -1409,6 +1432,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --seed-simulator: write only the events recorded after approval",
     )
     p.set_defaults(func=_receiving_pack)
+
+    p = sub.add_parser(
+        "supplier-format-export",
+        help="write the synthetic har-pdf-v2 cases as an export (docs/pilot/supplier-format.md)",
+    )
+    p.add_argument("--out", required=True, help="the export directory (one folder per tenant)")
+    p.add_argument("--set", choices=["fresh", "dev"], default="fresh", help="which cases")
+    p.set_defaults(func=_supplier_format_export)
 
     p = sub.add_parser(
         "end-sessions", help="end a person's live sessions now (back-channel logout missed)"
