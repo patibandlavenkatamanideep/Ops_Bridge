@@ -9,9 +9,10 @@ It starts on the synthetic rehearsal export, which is checked in. A customer exp
 rehearsal export's place only after the owner's written authorization (docs/pilot-plan.md);
 none exists yet.
 
-Checked from a clean clone of this branch on 17 November 2026 (macOS, Podman). That clone
-reused the machine's running PostgreSQL and Keycloak and its `.env`; on a fresh machine,
-`make setup` writes the `.env`.
+Checked from a clean clone of `main` at `a8bd503` on 30 November 2026 (macOS, Podman), as on
+17 November. Each step's output was as shown below. That clone reused the machine's running
+PostgreSQL and Keycloak, its `.env`, and its local demo database, which still held the cases of
+17 November; on a fresh machine, `make setup` writes the `.env`.
 
 ## 1. From a clean checkout
 
@@ -99,11 +100,17 @@ invoice number. Run the investigation with **Model: Rules only (no model)**; or,
 | INV-8404 | Matched; a review note |
 | INV-8402 | A quantity mismatch (8 of 10 received). Scenario B, a receipt corrected after approval, needs the purchasing source to change and is run against the simulator: `tests/integration/test_evidence_freshness.py::test_pilot_scenario_b_a_receipt_corrected_after_approval_is_not_acted_on` |
 
+Each row's outcome, findings and next step, and the quoted sentences, are also checked on
+every CI run: `tests/integration/test_export_investigation.py::test_the_pilot_dry_run_reads_the_rehearsal_export_and_sends_nothing`.
+
 Then on INV-8401, open **Proposals & execution** and choose **Create proposal from the
 validated draft**. Sign in as `furn-approver` in another browser profile and **Approve** it.
-The operation reads **cancelled before dispatch**, category **outbound_writes_disabled**. The
-approval itself stands and counts in the pilot report. The simulator's task tracker stays
-empty: on the checked run, `var/simulator.sqlite3` held 0 tasks after two approvals.
+The operation reads **cancelled before dispatch**, category **outbound_writes_disabled**, and
+under **Not sent because**: "outbound writes are disabled on this installation
+(OPSBRIDGE_OUTBOUND_WRITES=disabled); nothing was sent". The **Receiving** tab's **Since
+approval** gives the same reason. The approval itself stands and counts in the pilot report.
+The simulator's task tracker stays empty: on the run of 30 November, `var/simulator.sqlite3`
+held 0 tasks after the approval (on 17 November, after two).
 
 ## 5. Reset
 
