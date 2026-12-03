@@ -73,7 +73,9 @@ sources:
         header_patterns:
           invoice_number: '\bDocument number:\s*(?P<v>[A-Z0-9][A-Z0-9-]*)(?:\s|$)'
           invoice_date: '\bDate of issue:\s*(?P<v>\d{2}/\d{2}/\d{4})\s*$'
-          supplier_name: {after: '^TAX INVOICE$', pattern: '^(?P<v>\S.*?)\s*$'}
+          # The unlabelled line under the title; a labelled line there ("Document number: …")
+          # is not a name, and the name is then missing.
+          supplier_name: {after: '^TAX INVOICE$', pattern: '^(?P<v>[^\s:][^:]*?)\s*$'}
           supplier_id: '^Supplier code:\s*(?P<v>[A-Z0-9-]+)\s*$'
           po_number: '^Customer order:\s*(?P<v>.*?)\s*$'
           currency: '^Amounts in (?P<v>[A-Z]{3})\s*$'
