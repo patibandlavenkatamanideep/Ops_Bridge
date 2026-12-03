@@ -86,6 +86,40 @@ def load_set(path: Path) -> FormatSet:
     return found
 
 
+class Erratum(BaseModel):
+    """Where a case differs from its label, found after the labels were frozen: the label
+    was wrong (`label_error`), or the rules fall short of the requirement (`gap`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    case: str
+    check: Literal[
+        "fields", "locators", "next_step", "codes", "asks", "cites", "stops", "citations"
+    ]
+    kind: Literal["label_error", "gap"]
+    why: str
+
+
+class Errata(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: Literal[1] = 1
+    corpus_id: str
+    entries: list[Erratum]
+
+
+def load_errata(path: Path) -> dict[tuple[str, str], Erratum]:
+    """A set's errata (<set>-errata.yaml beside it), by case and check; none if no file."""
+    errata = path.with_name(f"{path.stem}-errata.yaml")
+    if not errata.exists():
+        return {}
+    found = Errata.model_validate(yaml.safe_load(errata.read_text(encoding="utf-8")))
+    cases = {c.id for c in load_set(path).cases}
+    if found.corpus_id != load_set(path).corpus_id or {e.case for e in found.entries} - cases:
+        raise ValueError(f"{errata.name} does not belong to {path.name}")
+    return {(e.case, e.check): e for e in found.entries}
+
+
 def render_format_case(c: FormatCase) -> list[Record]:
     """The case's records; a printed invoice replaces the rendered one."""
     records = render_case(c)
