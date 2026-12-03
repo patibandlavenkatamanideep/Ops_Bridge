@@ -34,6 +34,16 @@ mark fields `optional` only when the business truly allows them to be missing; e
 `amount_check` for invoice PDFs; one layout per supplier template — unknown layouts go to
 manual review rather than being guessed.
 
+A further supplier's PDF layout goes under the source's `layouts` (docs/data-contracts.md).
+docs/pilot/supplier-format.md is a worked example (`har-pdf-v2`):
+- detect it by what only that supplier's documents print;
+- date it `onboarded`, so frozen evaluations keep reading without it;
+- declare the line table, so an unreadable row stops the invoice instead of being skipped;
+- state what the layout does not print as a pack `default`, which is cited as `pack:default`;
+- refuse an ambiguous value (`must_match`, or lines that disagree) rather than take one.
+Write the development and fresh cases with their expected fields and lines before the
+mapping, and measure on the fresh ones only (`fixtures/supplier-formats/`).
+
 Check with: `tests/evidence/test_mapping.py`-style tests on real (approved) or synthetic
 samples in the customer's format, and `opsbridge eval-rules --corpus <their validation set>`.
 
