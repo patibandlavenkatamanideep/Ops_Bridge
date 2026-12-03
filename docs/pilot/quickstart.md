@@ -54,11 +54,13 @@ Then run the preflight:
       --export ../var/pilot/export/demo-furniture --pack furniture \
       --out ../var/pilot/export-check.json
 
-Expected output (exit status 1, because one invoice is blocked on purpose):
+Expected output (exit status 1, because one invoice is blocked on purpose). The line on PDF
+layouts was added on 3 December 2026, after this walkthrough was last checked:
 
     ../var/pilot/export/demo-furniture: 13 records checked with furniture@v1 (extracted_at …, complete)
     This installation: outbound writes disabled; investigations read <checkout>/var/pilot/export
       loaded: invoices 5, messages 1, purchase_orders 4, receipts 3
+      PDF documents by the layout that read them: the source's own 5
       cases: 4 of 5 invoice(s) can be evaluated; 1 cannot be evaluated reliably
         INV-8405 (PO-4005): purchase order PO-4005 is not in this export, so an investigation will find no purchase order
         note, INV-8403: no receipt is exported for PO-4003: the investigation will report the receiving record as missing (needs information), never as zero received
