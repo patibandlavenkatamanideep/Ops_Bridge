@@ -129,7 +129,9 @@ cases:
     owner: receiving
     codes: [hold_disputed_portion, invoiced_exceeds_received, po_line_matched_by_item_code]
     finding: invoiced_exceeds_received
-    asks: [only 36 were received]
+    # Corrected on 3 December after the baseline run: the label first quoted "only 36 were
+    # received", wording rules 1.4.0 do not use for a short delivery.
+    asks: [only 36 were delivered and accepted]
     cites: [invoice_line.quantity, receipt_line.quantity, po_line.quantity]
     note: 4 not received; receiving is asked to confirm the delivered quantity
 
