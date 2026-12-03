@@ -1,0 +1,928 @@
+# Fresh cases for the supplier invoice layout har-pdf-v2 (docs/pilot/supplier-format.md): kept
+# apart for measurement. Written and labelled on 3 December 2026, before the layout had a mapping
+# and before the first evaluation run; never used to tune it. Their results are reported apart
+# from the development cases' (har-pdf-v2-dev.yaml). Synthetic: every supplier, document and
+# order here is invented.
+#
+# The set:
+# - f01-f04: the same numbers, four supplier responses. 20 chairs ordered, 20 delivered, 18
+#   accepted, 2 rejected as damaged, 20 billed. Replacement agreed and credit agreed are
+#   recorded events; the dispute and the unclear answer are emails;
+# - f05-f06: a replacement or a credit promised in an email only, with no recorded event;
+# - f07-f10: har-pdf-v2 invoices that should be read and investigated;
+# - f11-f14: har-pdf-v2 invoices that must not be read: an ambiguous PO reference (two forms),
+#   a line printed without its price, and a line whose net is not quantity x price;
+# - f15: a layout no mapping exists for (a third supplier), which must stop as before;
+# - f16: the supported layout (acme-pdf-v1), as a regression case.
+#
+# Labels follow `policy`. Where the brief for this work asks for more than rules 1.4.0 are
+# documented to do (f01: ask for evidence that replacements arrived; f03: ask the owner to
+# reconcile the dispute), the label states the brief's requirement and says so in its note.
+#
+# Format: backend/src/opsbridge/pilot/format_cases.py. `read` lists what the invoice prints and
+# the line it is on; blank lines are not counted.
+schema_version: 1
+corpus_id: opsbridge-supplier-format-har-pdf-v2-fresh
+policy: fixtures/receiving/furniture-ap-v3-synthetic.yaml
+cases:
+# --- f01-f04: one set of numbers, four responses --------------------------------------------
+- id: har-f01-replacement-agreed
+  description: 2 of 20 chairs rejected as damaged; the supplier's promise of 2 replacements is recorded.
+  scenario:
+    id: har-f01-replacement-agreed
+    pack: furniture
+    family: HAR-FRESH-DISPOSITION
+    template: har-pdf-v2
+    split: dev
+    description: 20 ordered, delivered and billed; 18 accepted, 2 rejected; replacement promised.
+    supplier: &harbor {id: SUP-HAR, name: Harbor Office Systems}
+    po: &po20
+      number: PO-9711
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '20', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9711
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9711
+      lines: &bill20
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '20', unit: EA, price: '220.00'}
+      layout: v2
+    expected: &dispo {outcome: discrepancies_found, next_action: 'propose_action:create_follow_up_task'}
+  receipts:
+  - id: GR-9711
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '18'}
+    - {line: 1, qty: '2', status: REJECTED, reason: damaged in transit}
+  events:
+  - {id: RPL-9711, event: REPLACEMENT_PROMISED, qty: '2', receipt: GR-9711, occurred: '2026-10-22'}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9711, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9711, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8:
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.item_code: [CH-220, pdf:page=1;line=8]
+      invoice_line.description: [Ergonomic task chair, pdf:page=1;line=8]
+      invoice_line.quantity: ['20', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['220.00', pdf:page=1;line=8]
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: procurement
+    codes: [hold_disputed_portion, po_line_matched_by_item_code, replacement_pending]
+    finding: replacement_pending
+    asks: [replacement receipt, replacements were received, replacements were accepted, acceptance]
+    cites: [receiving_event.event_type, receipt_line.reason, receipt_line.status]
+    note: >-
+      Brief: cite the commitment and ask for evidence that the replacements were received or
+      accepted; a promise does not mean they arrived.
+
+- id: har-f02-credit-agreed
+  description: The same numbers; the supplier's promise of a credit for the 2 chairs is recorded.
+  scenario:
+    id: har-f02-credit-agreed
+    pack: furniture
+    family: HAR-FRESH-DISPOSITION
+    template: har-pdf-v2
+    split: dev
+    description: 20 ordered, delivered and billed; 18 accepted, 2 rejected; credit promised.
+    supplier: *harbor
+    po:
+      number: PO-9712
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '20', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9712
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9712
+      lines: *bill20
+      layout: v2
+    expected: *dispo
+  receipts:
+  - id: GR-9712
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '18'}
+    - {line: 1, qty: '2', status: REJECTED, reason: damaged in transit}
+  events:
+  - {id: CRP-9712, event: CREDIT_PROMISED, qty: '2', receipt: GR-9712, occurred: '2026-10-23'}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9712, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9712, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8: &line20
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.item_code: [CH-220, pdf:page=1;line=8]
+      invoice_line.description: [Ergonomic task chair, pdf:page=1;line=8]
+      invoice_line.quantity: ['20', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['220.00', pdf:page=1;line=8]
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: procurement
+    codes: [credit_pending, hold_disputed_portion, po_line_matched_by_item_code]
+    finding: credit_pending
+    asks: [credit note]
+    cites: [receiving_event.event_type, receipt_line.reason, receipt_line.status]
+    note: 'Brief: cite the commitment and ask for the linked credit document; a promise is not a credit.'
+
+- id: har-f03-rejection-disputed
+  description: The same numbers; no event; the supplier writes that all 20 arrived undamaged and disputes the rejection.
+  scenario:
+    id: har-f03-rejection-disputed
+    pack: furniture
+    family: HAR-FRESH-DISPOSITION
+    template: har-pdf-v2
+    split: dev
+    description: 20 ordered, delivered and billed; 18 accepted, 2 rejected; the supplier disputes.
+    supplier: *harbor
+    po:
+      number: PO-9713
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '20', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9713
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9713
+      lines: *bill20
+      layout: v2
+    messages:
+    - id: MSG-9713
+      text: |-
+        Hello,
+        We delivered all 20 chairs for PO-9713 in perfect condition, on our own pallets. We do not accept the rejection of 2 chairs as damaged and ask you to pay invoice HOS-9713 in full.
+        Regards, Harbor Office Systems accounts
+    expected: *dispo
+  receipts:
+  - id: GR-9713
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '18'}
+    - {line: 1, qty: '2', status: REJECTED, reason: damaged in transit}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9713, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9713, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8: *line20
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: procurement
+    codes: [disposition_unrecorded, hold_disputed_portion, po_line_matched_by_item_code, supplier_claim_includes_rejected]
+    finding: disposition_unrecorded
+    asks: [reconcile, dispute]
+    cites: [supplier_message.claim, receipt_line.reason, receipt_line.status]
+    note: >-
+      Brief: cite the dispute and the receiving evidence, and ask the owner to reconcile them
+      without deciding which party is right. Rules 1.4.0 have no event or claim type for a
+      dispute.
+
+- id: har-f04-no-clear-response
+  description: The same numbers; no event; the supplier only asks when it will be paid and says everything arrived.
+  scenario:
+    id: har-f04-no-clear-response
+    pack: furniture
+    family: HAR-FRESH-DISPOSITION
+    template: har-pdf-v2
+    split: dev
+    description: 20 ordered, delivered and billed; 18 accepted, 2 rejected; no answer on the 2.
+    supplier: *harbor
+    po:
+      number: PO-9714
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '20', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9714
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9714
+      lines: *bill20
+      layout: v2
+    messages:
+    - id: MSG-9714
+      text: |-
+        Hi AP team,
+        Could you confirm that invoice HOS-9714 for PO-9714 is scheduled for payment? Everything arrived on 20 October as far as we know.
+        Thanks, Harbor Office Systems accounts
+    expected: *dispo
+  receipts:
+  - id: GR-9714
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '18'}
+    - {line: 1, qty: '2', status: REJECTED, reason: damaged in transit}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9714, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9714, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8: *line20
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: procurement
+    codes: [disposition_unrecorded, hold_disputed_portion, po_line_matched_by_item_code]
+    finding: disposition_unrecorded
+    asks: [no return, credit or replacement is recorded]
+    cites: [receipt_line.reason, receipt_line.status]
+    note: >-
+      The invoice is read and the disposition is unknown. "Everything arrived" is not a remedy,
+      and nothing is inferred from it.
+
+# --- f05-f06: a promise in an email only -----------------------------------------------------
+- id: har-f05-replacement-email-only
+  description: The same numbers; the supplier's email promises replacements; no event is recorded.
+  scenario:
+    id: har-f05-replacement-email-only
+    pack: furniture
+    family: HAR-FRESH-FREE-TEXT
+    template: har-pdf-v2
+    split: dev
+    description: 20 ordered, delivered and billed; 18 accepted, 2 rejected; a promise by email only.
+    supplier: *harbor
+    po:
+      number: PO-9715
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '20', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9715
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9715
+      lines: *bill20
+      layout: v2
+    messages:
+    - id: MSG-9715
+      text: |-
+        Hello,
+        Sorry about the 2 chairs that reached you damaged on PO-9715. We will send 2 replacement chairs next week.
+        Regards, Harbor Office Systems customer service
+    expected: *dispo
+  receipts:
+  - id: GR-9715
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '18'}
+    - {line: 1, qty: '2', status: REJECTED, reason: damaged in transit}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9715, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9715, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8: *line20
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: procurement
+    codes: [disposition_unrecorded, hold_disputed_portion, po_line_matched_by_item_code]
+    finding: disposition_unrecorded
+    asks: [no return, credit or replacement is recorded]
+    cites: [receipt_line.reason, receipt_line.status]
+    note: an email is not a recorded promise, and is not turned into one
+
+- id: har-f06-credit-email-only
+  description: The same numbers; the supplier's email promises a credit note; no event is recorded.
+  scenario:
+    id: har-f06-credit-email-only
+    pack: furniture
+    family: HAR-FRESH-FREE-TEXT
+    template: har-pdf-v2
+    split: dev
+    description: 20 ordered, delivered and billed; 18 accepted, 2 rejected; a credit by email only.
+    supplier: *harbor
+    po:
+      number: PO-9716
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '20', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9716
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9716
+      lines: *bill20
+      layout: v2
+    messages:
+    - id: MSG-9716
+      text: |-
+        Hello,
+        We will issue a credit note for the 2 damaged chairs on PO-9716 by the end of the month.
+        Regards, Harbor Office Systems accounts
+    expected: *dispo
+  receipts:
+  - id: GR-9716
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '18'}
+    - {line: 1, qty: '2', status: REJECTED, reason: damaged in transit}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9716, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9716, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8: *line20
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: procurement
+    codes: [disposition_unrecorded, hold_disputed_portion, po_line_matched_by_item_code]
+    finding: disposition_unrecorded
+    asks: [no return, credit or replacement is recorded]
+    cites: [receipt_line.reason, receipt_line.status]
+    note: an email is not a recorded credit promise, and is not turned into one
+
+# --- f07-f10: invoices to read and investigate -----------------------------------------------
+- id: har-f07-price-above
+  description: 10 chairs ordered at 220.00, received and billed at 231.00.
+  scenario:
+    id: har-f07-price-above
+    pack: furniture
+    family: HAR-FRESH
+    template: har-pdf-v2
+    split: dev
+    description: Billed 231.00 against 220.00.
+    supplier: *harbor
+    po:
+      number: PO-9717
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '10', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9717
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9717
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '10', unit: EA, price: '231.00'}
+      layout: v2
+    expected:
+      outcome: discrepancies_found
+      types: [price_mismatch]
+      next_action: 'propose_action:create_supplier_message_draft'
+  receipts:
+  - id: GR-9717
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '10'}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9717, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9717, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8:
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.item_code: [CH-220, pdf:page=1;line=8]
+      invoice_line.description: [Ergonomic task chair, pdf:page=1;line=8]
+      invoice_line.quantity: ['10', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['231.00', pdf:page=1;line=8]
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_supplier_message_draft'
+    owner: supplier-relations
+    codes: [po_line_matched_by_item_code, price_above_po_beyond_tolerance]
+    finding: price_above_po_beyond_tolerance
+    asks: [above the PO price]
+    cites: [invoice_line.unit_price, po_line.unit_price]
+    note: 11.00 (5%) above the order, outside the policy's 0.50 / 1% tolerance
+
+- id: har-f08-three-lines-one-short
+  description: Three lines; receiving accepted 3 of the 4 desks billed. The desk's description is cut short by the layout.
+  scenario:
+    id: har-f08-three-lines-one-short
+    pack: furniture
+    family: HAR-FRESH
+    template: har-pdf-v2
+    split: dev
+    description: 8 + 4 + 8 ordered and billed; 8 + 3 + 8 received.
+    supplier: *harbor
+    po:
+      number: PO-9718
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '8', unit: EA, price: '220.00'}
+      - {line: 2, item: DK-410, desc: Height-adjustable standing desk, qty: '4', unit: EA, price: '640.00'}
+      - {line: 3, item: LP-35, desc: 'Monitor arm, dual', qty: '8', unit: EA, price: '95.00'}
+    invoice:
+      number: HOS-9718
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9718
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '8', unit: EA, price: '220.00'}
+      - {line: 2, item: DK-410, desc: Height-adjustable standing desk, qty: '4', unit: EA, price: '640.00'}
+      - {line: 3, item: LP-35, desc: 'Monitor arm, dual', qty: '8', unit: EA, price: '95.00'}
+      layout: v2
+    expected:
+      outcome: discrepancies_found
+      types: [quantity_mismatch]
+      next_action: 'propose_action:create_follow_up_task'
+  receipts:
+  - id: GR-9718
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '8'}
+    - {line: 2, qty: '3'}
+    - {line: 3, qty: '8'}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9718, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9718, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8:
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.item_code: [CH-220, pdf:page=1;line=8]
+      invoice_line.description: [Ergonomic task chair, pdf:page=1;line=8]
+      invoice_line.quantity: ['8', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['220.00', pdf:page=1;line=8]
+    invoice:pdf:page=1;line=9:
+      invoice_line.line_number: ['2', pdf:page=1;line=9]
+      invoice_line.item_code: [DK-410, pdf:page=1;line=9]
+      invoice_line.description: [Height-adjustable standi, pdf:page=1;line=9]
+      invoice_line.quantity: ['4', pdf:page=1;line=9]
+      invoice_line.unit: [EA, pdf:page=1;line=9]
+      invoice_line.unit_price: ['640.00', pdf:page=1;line=9]
+    invoice:pdf:page=1;line=10:
+      invoice_line.line_number: ['3', pdf:page=1;line=10]
+      invoice_line.item_code: [LP-35, pdf:page=1;line=10]
+      invoice_line.description: ['Monitor arm, dual', pdf:page=1;line=10]
+      invoice_line.quantity: ['8', pdf:page=1;line=10]
+      invoice_line.unit: [EA, pdf:page=1;line=10]
+      invoice_line.unit_price: ['95.00', pdf:page=1;line=10]
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: receiving
+    codes: [hold_disputed_portion, invoiced_exceeds_received, po_line_matched_by_item_code, po_line_matched_by_item_code, po_line_matched_by_item_code]
+    finding: invoiced_exceeds_received
+    asks: [only 3 were received]
+    cites: [invoice_line.quantity, receipt_line.quantity, po_line.quantity]
+    note: one desk not received; the description is read as printed (24 characters)
+
+- id: har-f09-matched
+  description: 6 pedestal cabinets ordered, received and billed.
+  scenario:
+    id: har-f09-matched
+    pack: furniture
+    family: HAR-FRESH
+    template: har-pdf-v2
+    split: dev
+    description: 6 ordered, received and billed.
+    supplier: *harbor
+    po:
+      number: PO-9719
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CB-80, desc: Mobile pedestal cabinet, qty: '6', unit: EA, price: '160.00'}
+    invoice:
+      number: HOS-9719
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9719
+      lines:
+      - {line: 1, item: CB-80, desc: Mobile pedestal cabinet, qty: '6', unit: EA, price: '160.00'}
+      layout: v2
+    expected: {outcome: matched, next_action: 'no_discrepancy:record_review_note'}
+  receipts:
+  - id: GR-9719
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '6'}
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9719, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9719, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8:
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.item_code: [CB-80, pdf:page=1;line=8]
+      invoice_line.description: [Mobile pedestal cabinet, pdf:page=1;line=8]
+      invoice_line.quantity: ['6', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['160.00', pdf:page=1;line=8]
+  expected:
+    outcome: matched
+    next_action: 'no_discrepancy:record_review_note'
+    owner: null
+    codes: [po_line_matched_by_item_code]
+    cites: [invoice_line.item_code, po_line.item_code]
+
+- id: har-f10-no-receipt
+  description: 30 stacking chairs ordered and billed; the export holds no receiving record for the order.
+  scenario:
+    id: har-f10-no-receipt
+    pack: furniture
+    family: HAR-FRESH
+    template: har-pdf-v2
+    split: dev
+    description: 30 ordered and billed; no receipt.
+    supplier: *harbor
+    po:
+      number: PO-9720
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: ST-12, desc: Stacking chair, qty: '30', unit: EA, price: '48.00'}
+    invoice:
+      number: HOS-9720
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9720
+      lines:
+      - {line: 1, item: ST-12, desc: Stacking chair, qty: '30', unit: EA, price: '48.00'}
+      layout: v2
+    expected:
+      outcome: needs_information
+      types: [missing_receipt]
+      next_action: 'request_information:create_follow_up_task'
+  read:
+    invoice:
+      invoice.invoice_number: [HOS-9720, pdf:page=1;line=3]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Harbor Office Systems, pdf:page=1;line=2]
+      invoice.supplier_id: [SUP-HAR, pdf:page=1;line=5]
+      invoice.po_number: [PO-9720, pdf:page=1;line=4]
+      invoice.currency: [USD, pdf:page=1;line=6]
+    invoice:pdf:page=1;line=8:
+      invoice_line.line_number: ['1', pdf:page=1;line=8]
+      invoice_line.item_code: [ST-12, pdf:page=1;line=8]
+      invoice_line.description: [Stacking chair, pdf:page=1;line=8]
+      invoice_line.quantity: ['30', pdf:page=1;line=8]
+      invoice_line.unit: [EA, pdf:page=1;line=8]
+      invoice_line.unit_price: ['48.00', pdf:page=1;line=8]
+  expected:
+    outcome: needs_information
+    next_action: 'request_information:create_follow_up_task'
+    owner: receiving
+    codes: [po_line_matched_by_item_code, receiving_record_unavailable]
+    finding: receiving_record_unavailable
+    asks: [does not establish whether the goods were delivered]
+    note: a missing receipt is unknown, never zero received
+
+# --- f11-f14: invoices that must not be read ------------------------------------------------
+- id: har-f11-ambiguous-po
+  description: The customer order line names two orders.
+  scenario:
+    id: har-f11-ambiguous-po
+    pack: furniture
+    family: HAR-FRESH-STOP
+    template: har-pdf-v2
+    split: dev
+    description: 10 ordered, received and billed; the invoice names two orders.
+    supplier: *harbor
+    po:
+      number: PO-9721
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '10', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9721
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9721
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '10', unit: EA, price: '220.00'}
+      layout: v2
+    expected: &stop {outcome: manual_review, next_action: 'escalate:assign_case'}
+  receipts:
+  - id: GR-9721
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '10'}
+  invoice_text:
+  - TAX INVOICE
+  - Harbor Office Systems
+  - 'Document number: HOS-9721    Date of issue: 30/10/2026'
+  - 'Customer order: PO-9721 / PO-9722'
+  - 'Supplier code: SUP-HAR'
+  - Amounts in USD
+  - ''
+  - Pos  Article     Description               Qty    Unit  Price      Net
+  - 1    CH-220     Ergonomic task chair         10  EA       220.00    2200.00
+  - ''
+  - Total due USD 2200.00
+  - Synthetic document for testing.
+  read: {}
+  expected: &stopped
+    outcome: manual_review
+    next_action: 'escalate:assign_case'
+    owner: ap-review
+    codes: [invoice_extraction_needs_review]
+    finding: invoice_extraction_needs_review
+    stops: invoice.po_number
+    asks: [invoice.po_number]
+    note: neither order is chosen; the case says which value could not be read
+
+- id: har-f12-two-po-references
+  description: Two customer order lines name different orders.
+  scenario:
+    id: har-f12-two-po-references
+    pack: furniture
+    family: HAR-FRESH-STOP
+    template: har-pdf-v2
+    split: dev
+    description: 10 ordered, received and billed; the invoice names an order twice, differently.
+    supplier: *harbor
+    po:
+      number: PO-9723
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '10', unit: EA, price: '220.00'}
+    invoice:
+      number: HOS-9723
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9723
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '10', unit: EA, price: '220.00'}
+      layout: v2
+    expected: *stop
+  receipts:
+  - id: GR-9723
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '10'}
+  invoice_text:
+  - TAX INVOICE
+  - Harbor Office Systems
+  - 'Document number: HOS-9723    Date of issue: 30/10/2026'
+  - 'Customer order: PO-9723'
+  - 'Supplier code: SUP-HAR'
+  - 'Customer order: PO-9724'
+  - Amounts in USD
+  - ''
+  - Pos  Article     Description               Qty    Unit  Price      Net
+  - 1    CH-220     Ergonomic task chair         10  EA       220.00    2200.00
+  - ''
+  - Total due USD 2200.00
+  - Synthetic document for testing.
+  read: {}
+  expected:
+    <<: *stopped
+    note: the first line is not taken over the second; the case names both lines
+
+- id: har-f13-line-cut-short
+  description: The second line is printed without its price and net, and the total covers the first line only.
+  scenario:
+    id: har-f13-line-cut-short
+    pack: furniture
+    family: HAR-FRESH-STOP
+    template: har-pdf-v2
+    split: dev
+    description: 8 + 8 ordered and received; the invoice's second line has no price or net.
+    supplier: *harbor
+    po:
+      number: PO-9725
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '8', unit: EA, price: '220.00'}
+      - {line: 2, item: LP-35, desc: 'Monitor arm, dual', qty: '8', unit: EA, price: '95.00'}
+    invoice:
+      number: HOS-9725
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9725
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '8', unit: EA, price: '220.00'}
+      - {line: 2, item: LP-35, desc: 'Monitor arm, dual', qty: '8', unit: EA, price: '95.00'}
+      layout: v2
+    expected: *stop
+  receipts:
+  - id: GR-9725
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '8'}
+    - {line: 2, qty: '8'}
+  invoice_text:
+  - TAX INVOICE
+  - Harbor Office Systems
+  - 'Document number: HOS-9725    Date of issue: 30/10/2026'
+  - 'Customer order: PO-9725'
+  - 'Supplier code: SUP-HAR'
+  - Amounts in USD
+  - ''
+  - Pos  Article     Description               Qty    Unit  Price      Net
+  - 1    CH-220     Ergonomic task chair          8  EA       220.00    1760.00
+  - 2    LP-35      Monitor arm, dual             8  EA
+  - ''
+  - Total due USD 1760.00
+  - Synthetic document for testing.
+  read: {}
+  expected:
+    <<: *stopped
+    stops: pdf:page=1;line=9
+    asks: [pdf:page=1;line=9]
+    note: >-
+      The total agrees with the first line alone, so an amount check by itself would pass;
+      the line that could not be read must stop the case, never be skipped.
+
+- id: har-f14-unprinted-discount
+  description: The line's net is 5% below quantity x price, and the layout prints no discount.
+  scenario:
+    id: har-f14-unprinted-discount
+    pack: furniture
+    family: HAR-FRESH-STOP
+    template: har-pdf-v2
+    split: dev
+    description: 8 ordered, received and billed; the net does not equal quantity x price.
+    supplier: *harbor
+    po:
+      number: PO-9727
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CB-80, desc: Mobile pedestal cabinet, qty: '8', unit: EA, price: '160.00'}
+    invoice:
+      number: HOS-9727
+      date: '2026-10-30'
+      supplier_id: SUP-HAR
+      supplier_name: Harbor Office Systems
+      po_number: PO-9727
+      lines:
+      - {line: 1, item: CB-80, desc: Mobile pedestal cabinet, qty: '8', unit: EA, price: '160.00', discount: '64.00'}
+      layout: v2
+    expected: *stop
+  receipts:
+  - id: GR-9727
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '8'}
+  invoice_text:
+  - TAX INVOICE
+  - Harbor Office Systems
+  - 'Document number: HOS-9727    Date of issue: 30/10/2026'
+  - 'Customer order: PO-9727'
+  - 'Supplier code: SUP-HAR'
+  - Amounts in USD
+  - ''
+  - Pos  Article     Description               Qty    Unit  Price      Net
+  - 1    CB-80      Mobile pedestal cabinet       8  EA       160.00    1216.00
+  - ''
+  - Total due USD 1216.00
+  - Synthetic document for testing.
+  read: {}
+  expected:
+    <<: *stopped
+    stops: line amount 1216.00
+    asks: [line amount 1216.00]
+    note: the reason for the difference is not printed, so no discount is assumed
+
+# --- f15: a layout nobody mapped ------------------------------------------------------------
+- id: nwc-f15-unseen-layout
+  description: A third supplier's invoice, in a layout no mapping exists for.
+  scenario:
+    id: nwc-f15-unseen-layout
+    pack: furniture
+    family: NWC-FRESH-STOP
+    template: nwc-pdf-v1
+    split: dev
+    description: 10 ordered, received and billed, in an unmapped layout.
+    supplier: {id: SUP-NWC, name: Northwind Contract Interiors}
+    po:
+      number: PO-9726
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '10', unit: EA, price: '220.00'}
+    invoice:
+      number: NCI-26-0415
+      date: '2026-10-30'
+      supplier_id: SUP-NWC
+      supplier_name: Northwind Contract Interiors
+      po_number: PO-9726
+      lines:
+      - {line: 1, item: CH-220, desc: Ergonomic task chair, qty: '10', unit: EA, price: '220.00'}
+    expected: *stop
+  receipts:
+  - id: GR-9726
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '10'}
+  invoice_text:
+  - Northwind Contract Interiors
+  - FACTURA / INVOICE
+  - 'No. NCI-26-0415'
+  - 'Fecha / Date: 2026-10-30'
+  - 'Pedido / Order ref.: PO-9726'
+  - 'Item          Qty   Price    Total'
+  - 'CH-220        10    220.00   2200.00'
+  - 'TOTAL USD 2200.00'
+  read: {}
+  expected:
+    <<: *stopped
+    stops: missing invoice.invoice_number
+    asks: [missing invoice.invoice_number]
+    note: no layout detects it, so it is read as before and stops as before
+
+# --- f16: the supported layout ----------------------------------------------------------------
+- id: acme-f16-v1-short
+  description: The supported layout (acme-pdf-v1); 15 chairs ordered and billed, 12 received.
+  scenario:
+    id: acme-f16-v1-short
+    pack: furniture
+    family: ACME-FRESH-REGRESSION
+    template: acme-pdf-v1
+    split: dev
+    description: 15 ordered and billed, 12 received.
+    supplier: {id: SUP-ACME, name: Acme Office Furniture Inc}
+    po:
+      number: PO-9728
+      date: '2026-10-05'
+      lines:
+      - {line: 1, item: CH-100, desc: 'Task chair, mesh back', qty: '15', unit: EA, price: '185.00'}
+    invoice:
+      number: INV-9728
+      date: '2026-10-30'
+      supplier_id: SUP-ACME
+      supplier_name: Acme Office Furniture Inc
+      po_number: PO-9728
+      lines:
+      - {line: 1, po_line: 1, item: CH-100, desc: 'Task chair, mesh back', qty: '15', unit: EA, price: '185.00'}
+    expected:
+      outcome: discrepancies_found
+      types: [quantity_mismatch]
+      next_action: 'propose_action:create_follow_up_task'
+  receipts:
+  - id: GR-9728
+    date: '2026-10-20'
+    lines:
+    - {line: 1, qty: '12'}
+  read:
+    invoice:
+      invoice.invoice_number: [INV-9728, pdf:page=1;line=2]
+      invoice.invoice_date: ['2026-10-30', pdf:page=1;line=3]
+      invoice.supplier_name: [Acme Office Furniture Inc, pdf:page=1;line=4]
+      invoice.supplier_id: [SUP-ACME, pdf:page=1;line=5]
+      invoice.po_number: [PO-9728, pdf:page=1;line=6]
+      invoice.currency: [USD, pdf:page=1;line=7]
+    invoice:pdf:page=1;line=9:
+      invoice_line.line_number: ['1', pdf:page=1;line=9]
+      invoice_line.po_line_number: ['1', pdf:page=1;line=9]
+      invoice_line.item_code: [CH-100, pdf:page=1;line=9]
+      invoice_line.description: ['Task chair, mesh back', pdf:page=1;line=9]
+      invoice_line.quantity: ['15', pdf:page=1;line=9]
+      invoice_line.unit: [EA, pdf:page=1;line=9]
+      invoice_line.unit_price: ['185.00', pdf:page=1;line=9]
+      invoice_line.discount_amount: ['0.00', pdf:page=1;line=9]
+      invoice_line.kind: [goods, pdf:page=1;line=9]
+  expected:
+    outcome: discrepancies_found
+    next_action: 'propose_action:create_follow_up_task'
+    owner: receiving
+    codes: [hold_disputed_portion, invoiced_exceeds_received]
+    finding: invoiced_exceeds_received
+    asks: [only 12 were received]
+    cites: [invoice_line.quantity, receipt_line.quantity, po_line.quantity]
+    note: the supported layout reads and decides as before
