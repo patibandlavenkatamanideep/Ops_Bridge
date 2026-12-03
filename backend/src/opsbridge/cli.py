@@ -338,6 +338,7 @@ def _eval_bench(args: argparse.Namespace) -> int:
                 REPO_ROOT / "var" / "eval" / run_id,
                 cast(ModelAdapter, adapter),
                 workflow_version=mf.workflow_version_of(frozen),
+                layouts_as_of=mf.layouts_as_of(frozen),
                 allow_port=guard.allow,
             ) as env,
         ):
@@ -505,6 +506,7 @@ def _replay_plan(benchmark: str, splits: list[str]) -> bool:
                     REPO_ROOT / "var" / "eval" / check_id,
                     cast(ModelAdapter, adapter),
                     workflow_version=mf.workflow_version_of(frozen),
+                    layouts_as_of=mf.layouts_as_of(frozen),
                     allow_port=guard.allow,
                 ) as env,
             ):
@@ -774,6 +776,15 @@ def _aware_time(value: str) -> Any:
     return t
 
 
+def _day(value: str) -> Any:
+    from datetime import date
+
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a date (YYYY-MM-DD)") from exc
+
+
 def _eval_labels(args: argparse.Namespace) -> int:
     """Labellers' agreement and the adjudicated reference for evaluation v2 (A10). Exit 0
     when every disagreement is adjudicated, 1 while some are not, 2 when a file is refused."""
@@ -998,7 +1009,7 @@ def _invoice_chain(args: argparse.Namespace) -> int:
         print(_shown(f"Refusing: {args.corpus} has no case {args.case!r}"))
         return 2
     [s] = found
-    book = PolicyBook(get_settings().packs_dir)
+    book = PolicyBook(get_settings().packs_dir, layouts_as_of=args.layouts_as_of)
     pack = book.packs.get(s.pack)
     [(collection, key, body, ctype, _po)] = [r for r in render(s) if r[0] == "invoices"]
     print(_shown(f"{s.id} ({s.pack} pack, invoice template {s.template}): {s.description}"))
@@ -1009,7 +1020,10 @@ def _invoice_chain(args: argparse.Namespace) -> int:
     if parsed.status == "parsed":
         doc = DocRef(str(uuid.uuid4()), str(uuid.uuid4()), sha256_bytes(body))
         mapped = map_document(pack, "invoice", parsed, doc)
-        print(f"2. What the {pack.pack_id} pack read from it: {len(mapped.fields)} field(s)")
+        layout = f"layout {mapped.layout}" if mapped.layout else "the invoice source's own fields"
+        print(
+            f"2. What the {pack.pack_id} pack read from it ({layout}): {len(mapped.fields)} field(s)"
+        )
         for f in mapped.fields:
             print(_shown(f"     {f.record_key}  {f.field_path} = {f.value!r}  ({f.locator})"))
         print(f"   Problems: {len(mapped.problems)}")
@@ -1366,6 +1380,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--corpus", required=True, help="a scenario corpus (fixtures/scenarios/*.yaml)")
     p.add_argument("--case", required=True, help="the case id")
+    p.add_argument(
+        "--layouts-as-of",
+        type=_day,
+        help="read with only the supplier layouts onboarded by this day (YYYY-MM-DD)",
+    )
     p.set_defaults(func=_invoice_chain)
 
     p = sub.add_parser(
