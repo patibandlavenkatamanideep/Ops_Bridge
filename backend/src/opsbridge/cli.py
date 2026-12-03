@@ -979,6 +979,51 @@ def _export_check(args: argparse.Namespace) -> int:
     return 1 if problems or blocked else 0
 
 
+def _invoice_chain(args: argparse.Namespace) -> int:
+    """How one synthetic case's invoice is read, and what the rules conclude from it: the text
+    the parser found, line by line; the fields the pack mapped from it, or why it could not;
+    and the outcome the rules path reaches (the same rules an investigation runs). For
+    scenario corpora only (fixtures/scenarios); nothing is stored."""
+    import uuid
+
+    from opsbridge.canonical import sha256_bytes
+    from opsbridge.config import get_settings
+    from opsbridge.evaluation.rules_baseline import PolicyBook, evaluate
+    from opsbridge.evidence.parsers import parse
+    from opsbridge.mapping import DocRef, map_document
+    from opsbridge.simulator.scenarios import load_corpus, render
+
+    found = [s for s in load_corpus(Path(args.corpus)).scenarios if s.id == args.case]
+    if not found:
+        print(_shown(f"Refusing: {args.corpus} has no case {args.case!r}"))
+        return 2
+    [s] = found
+    book = PolicyBook(get_settings().packs_dir)
+    pack = book.packs.get(s.pack)
+    [(collection, key, body, ctype, _po)] = [r for r in render(s) if r[0] == "invoices"]
+    print(_shown(f"{s.id} ({s.pack} pack, invoice template {s.template}): {s.description}"))
+    parsed = parse(body, ctype)
+    print(f"1. The source: {collection}/{key} ({ctype}, {sha256_bytes(body)}): {parsed.status}")
+    for tl in parsed.lines:
+        print(_shown(f"     {tl.locator:<20} {tl.text}"))
+    if parsed.status == "parsed":
+        doc = DocRef(str(uuid.uuid4()), str(uuid.uuid4()), sha256_bytes(body))
+        mapped = map_document(pack, "invoice", parsed, doc)
+        print(f"2. What the {pack.pack_id} pack read from it: {len(mapped.fields)} field(s)")
+        for f in mapped.fields:
+            print(_shown(f"     {f.record_key}  {f.field_path} = {f.value!r}  ({f.locator})"))
+        print(f"   Problems: {len(mapped.problems)}")
+        for problem in mapped.problems:
+            print(_shown(f"     {problem}"))
+    else:
+        print(_shown(f"2. Not read: {parsed.detail}"))
+    v = evaluate(s, book)
+    print(f"3. The rules path: {v.outcome}, next action {v.next_action}")
+    print(f"     findings: {', '.join(v.finding_codes) or 'none'}")
+    print(f"     the case's label: {v.expected_outcome}, next action {v.expected_next_action}")
+    return 0
+
+
 def _pilot_rehearsal_export(args: argparse.Namespace) -> int:
     from datetime import UTC, datetime
 
@@ -1314,6 +1359,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--pack", required=True, help="the pack that maps its records")
     p.add_argument("--out", help="where to write the report (JSON)")
     p.set_defaults(func=_export_check)
+
+    p = sub.add_parser(
+        "invoice-chain",
+        help="how a synthetic case's invoice is read and what the rules conclude, storing nothing",
+    )
+    p.add_argument("--corpus", required=True, help="a scenario corpus (fixtures/scenarios/*.yaml)")
+    p.add_argument("--case", required=True, help="the case id")
+    p.set_defaults(func=_invoice_chain)
 
     p = sub.add_parser(
         "pilot-rehearsal-export",
