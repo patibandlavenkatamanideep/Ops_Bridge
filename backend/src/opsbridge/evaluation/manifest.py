@@ -17,7 +17,7 @@ import hashlib
 import json
 import shutil
 import subprocess
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -127,6 +127,12 @@ def workflow_version_of(manifest: dict[str, Any]) -> str:
     """The investigation workflow a plan's trials run. Plans frozen before plans named one
     (opsbridge-bench-v1) were recorded with investigation/1.1.0."""
     return str(manifest.get("workflow_version", LEGACY_WORKFLOW_VERSION))
+
+
+def layouts_as_of(manifest: dict[str, Any]) -> date:
+    """The day a plan was frozen: its trials read documents with the supplier layouts
+    onboarded by then (packs.PackRegistry), as its recordings did."""
+    return datetime.fromisoformat(str(manifest["frozen_at"])).date()
 
 
 def file_digest(path: Path) -> str:

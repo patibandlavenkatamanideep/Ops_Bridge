@@ -106,6 +106,48 @@ database and once on the long-lived one.
 launch seeds its own simulator, so nothing had started the host development stack from an
 empty state. A fresh environment is a test input; so is test order.
 
+## 7. An invoice layout nobody had mapped (2026-12-03)
+
+**Found by:** the held-out benchmark of 15 October. All four of its misses were invoices from
+one supplier, in a layout the furniture pack could not read. Each was sent to manual review
+instead of its correct next step.
+
+**Evidence:** `opsbridge.cli invoice-chain --corpus ../fixtures/scenarios/heldout.yaml --case
+fur-heldout-218` shows the whole chain on `main`'s code (`891a2ff`):
+- the text layer is parsed into 10 lines;
+- the pack maps no field from it and reports six problems;
+- the rules escalate the case;
+- the operator reads "The invoice document could not be read reliably (…)".
+
+**Cause:** a pack could hold one invoice layout, and the reader had nothing to say "this
+supplier's layout", "the unlabelled line under the title", or "every row of this table must
+read". It also took the first header line that matched, and skipped table rows it could not
+read.
+
+**Change:** the layout is now configuration: `har-pdf-v2` in `packs/furniture/pack.yaml`.
+Five small reader features make that configuration possible, and the matching rules are
+unchanged (docs/pilot/supplier-format.md, sections 2 and 3). Two consequences:
+- An ambiguous PO reference, a blank unit, a row without its price, or an unprinted discount
+  now stops the invoice and names the line.
+- Frozen evaluations read with the layouts of their freeze date. Without that, adding the
+  layout made the held-out replay fail closed.
+
+**Evidence after the change:** on 16 fresh synthetic cases labelled before the mapping existed,
+the correct next step rose from 6 of 16 on `main`'s code to 16 of 16, and the printed fields
+read from 15 of 147 to 147 of 147, each from its labelled line. The frozen 36/40 still
+reproduces, and the canary is unchanged at 64 of 64. A browser check of the demo passes.
+
+The details:
+- the specification: docs/pilot/supplier-format.md, section 2;
+- the sample cases: `fixtures/supplier-formats/`;
+- the observations: `evals/supplier-formats/har-pdf-v2/`;
+- the results and errata: section 5;
+- the demo commands: section 6.
+
+**Lesson:** a frozen evaluation depends on every input it reads, including ones its manifest
+does not pin. Reading the replay path before adding the layout showed that the pack was such an
+input. The replay check confirms it: without the date scoping, it fails closed.
+
 ## What did not change
 
 The decision rules stayed deterministic, approvals stayed bound to the reviewed version,

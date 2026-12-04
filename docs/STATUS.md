@@ -13,12 +13,13 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 | Level | State |
 |---|---|
-| Local | Built and verified on macOS: unit 928 passed (5 Linux-only skipped, and the live tests), integration 330 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
+| Local | Built and verified on macOS: unit 945 passed (5 Linux-only skipped, and the live tests), integration 332 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
 | Hosted CI | Passing on `main` at `1108dc3` (run 46566480945; PR #58). On `d3af9ff` and `a8bd503`, 30 November, every job passed but the image gate, on a new zlib advisory that PR #58 pins the fix for, as on 28 November before PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
 | Real model | Not evaluated: no credential, budget or labellers; the deterministic mock only |
 | Task tracker | Contract-tested against a fake of GitHub's API; no live write |
 | Purchasing source | The simulator and hand-written exports only; no customer system or export has been read |
 | Receiving and disposition | Implemented and tested on synthetic data (rules `opsbridge-rules/1.4.0`, docs/receiving-disposition.md): delivered, accepted and rejected kept apart; late rejections, returns, replacements and credits; a stale approval refused at both write boundaries. No organization's receiving data read; no reviewer has judged the questions or owners; no shipped policy names a disposition owner (a labelled synthetic version does, for tests only) |
+| Supplier invoice layouts | Two in the furniture pack: Acme's, and Harbor's `har-pdf-v2` (PR #66, docs/pilot/supplier-format.md). On 16 fresh synthetic cases labelled before its mapping: correct next step 16/16, against 6/16 on `main`'s code. No real supplier's invoice has been read |
 | Staging | Not provisioned. The runtime depends on a parser-sandbox check on AWS (docs/deployment.md) |
 | Pilot | Not started. Prepared and checked on synthetic data: protocol `opsbridge-pilot/2`, a per-case export check, and a rules-only dry run with outbound writes disabled (docs/pilot/quickstart.md). The external first pass is blocked: no authorized export, reviewer or authorization |
 | Release | None published. `release_check.py versions`, `describe` and `ci` pass on `1108dc3` (PR #58), checked in a clean worktree of it on 1 December (UTC). `6829afa`, which passed them on 28 November, no longer qualifies: a release built from it fails the vulnerability scan on CVE-2026-85091 (zlib), as one from `53da540` fails on the 28 November advisories. The tag `v0.1.0-alpha.1` goes on `1108dc3`; pushing it is the owner's |
@@ -60,6 +61,9 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   base carries no fix yet, so the runtime image pins `zlib1g` to Debian's, beside #56's pins.
 - **PR #59**: the pilot quickstart re-checked from a clean clone of `main`; the dry-run test
   covers all five rehearsal cases; these records. Up to date with `main` (#58 merged in).
+- **PR #66**: the `har-pdf-v2` supplier invoice layout. Five small mapper features; frozen
+  replays read with the layouts of their freeze; fresh cases, errata, a demo export and its
+  browser check (docs/pilot/supplier-format.md).
 - **Dependabot:** #51 (npm minor and patch), #43 (actions), and the older frontend majors
   #12, #10 and #9. The ruleset requires a branch up to date before it merges ("Update
   branch").
@@ -83,8 +87,10 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   native code (libpq).
 - Rate limits are shared across API instances but are no DDoS defence; the edge's own body and
   time limits are set at staging.
-- PDF and e-mail extraction rely on pack-specific patterns: unseen layouts go to review. OCR
-  was measured on one clean raster only. Retrieval is lexical full-text search.
+- PDF and e-mail extraction rely on pack-specific patterns: unseen layouts go to review. The
+  furniture pack reads two invoice layouts (Acme's, and Harbor's `har-pdf-v2` since PR #66),
+  each on synthetic documents from one generator only. OCR was measured on one clean raster
+  only. Retrieval is lexical full-text search.
 - Uploads are not malware-scanned. Nothing deletes or anonymizes a profile, and there is no
   legal hold. Backups and object versions outlive retention until they expire.
 - The benchmark's labels were written by the same agent that wrote the rules, and its responses
@@ -126,10 +132,30 @@ This page says what is true now. The journal of how it got here, 14 October to 5
    route) and whether a disputed quantity holds the whole invoice or only the disputed
    portion. Each is published as a new policy version; until then the split is shown and the
    payment recommendation left unresolved.
-5. Locally, while waiting: nothing in the brief can advance without these inputs except
+5. Owner: merge PR #66 (the `har-pdf-v2` layout). Decide two receiving rules changes it
+   found, each a new rules version: ask for evidence that promised replacements were received
+   or accepted, and give a disputed rejection its own record (docs/pilot/supplier-format.md,
+   section 7).
+6. Locally, while waiting: nothing in the brief can advance without these inputs except
    preparation already done. New findings get a regression test first, as before.
 
 ## Recent entries
+
+### 2026-12-03: a second supplier invoice layout, `har-pdf-v2` (PR #66)
+- The four held-out misses of 15 October were one unmapped layout. On `main`'s code its
+  invoices still parse but yield no field (`opsbridge.cli invoice-chain`).
+- The furniture pack reads it now. The mapper gained further layouts per PDF source, an
+  unlabelled value under a title, `must_match`, refusal of disagreeing header lines, and line
+  tables in which every row must read. The matching rules are unchanged.
+- On 16 fresh synthetic cases labelled before the mapping existed, through export, preflight
+  and case: fields 147/147 (15/147 on `main`'s code), correct next step 16/16 (6/16), and the 5
+  invoices that must stop all stop and name the line. Five deviations from the labels are
+  listed as errata: 3 label errors, and 2 gaps in rules 1.4.0's disposition questions.
+- Frozen plans read with the layouts onboarded by their freeze date. Without that, the
+  held-out replay fails closed on fur-heldout-218. With it, every recording reproduces (36/40)
+  and the canary is unchanged (64/64).
+- The demo ran from a clean worktree with outbound writes disabled, and its browser check
+  passed 5 of 5.
 
 ### 2026-11-30: PRs #55, #57 and #58 merged; a zlib advisory and its pin; the dry run re-checked (PR #59)
 - PR #55 merged as `d3af9ff` and PR #57 as `a8bd503`. `main`'s runs on both passed every job

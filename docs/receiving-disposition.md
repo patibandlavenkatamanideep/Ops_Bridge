@@ -420,6 +420,17 @@ cite, which includes the events they applied. Test: `tests/integration/test_mcp.
 - **Disposition owners:** no shipped policy names one, and the demo tenant's policy sends
   rejected goods to manual review. Configuring one is the organization's decision. The
   synthetic example version names one only to test routing (section 5).
+- **Supplier responses** (found by the supplier-format cases of 3 December 2026,
+  docs/pilot/supplier-format.md, section 4):
+  - Only structured events change a disposition. A promise made only in an email changes
+    nothing, as intended.
+  - For a promised replacement, the case says "none has arrived" and asks when it will be
+    delivered. It does not ask for evidence that replacements were received or accepted, and
+    "none has arrived" says more than the record shows.
+  - A disputed rejection has no record type. The owner is asked how the units will be
+    remedied, not to reconcile the dispute. A supplier's "delivered all 20" is noted as
+    agreeing with receiving.
+  - Changing either is a new rules version.
 - **Inspection evidence:** this is a recorded rejection reason. Inspection reports as
   documents are not modelled.
 - **Coverage:** the IT hardware pack has no receiving-event mapping. Records MCP returns

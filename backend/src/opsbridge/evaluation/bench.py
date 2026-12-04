@@ -15,6 +15,7 @@ import uuid
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass, field
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -28,6 +29,7 @@ from opsbridge.auth.permissions import Principal
 from opsbridge.auth.sessions import SessionInfo
 from opsbridge.canonical import digest
 from opsbridge.config import Settings
+from opsbridge.packs import PackRegistry
 from opsbridge.persistence.db import Database, DbContext, make_engine
 from opsbridge.persistence.models import Base, ModelCall, ToolInvocation, User, WorkflowRun
 from opsbridge.seed import seed_demo
@@ -130,7 +132,9 @@ class BenchEnvironment:
     """One isolated benchmark environment (simulator + eval database + worker).
 
     Every trial runs the investigation workflow `workflow_version`: a frozen plan's own (see
-    manifest.workflow_version_of), so recordings replay with the behaviour that made them."""
+    manifest.workflow_version_of), so recordings replay with the behaviour that made them.
+    With `layouts_as_of` (a frozen plan's day, manifest.layouts_as_of), documents are read
+    with only the supplier layouts onboarded by then, as the recordings read them."""
 
     def __init__(
         self,
@@ -141,8 +145,10 @@ class BenchEnvironment:
         *,
         workflow_version: str = WORKFLOW_VERSION,
         allow_port: Callable[[int], None] | None = None,
+        layouts_as_of: date | None = None,
     ) -> None:
         self.base_settings = settings
+        self.layouts_as_of = layouts_as_of
         self.allow_port = allow_port  # registers the simulator with the egress guard
         self.corpus = corpus
         self.workdir = workdir
@@ -195,6 +201,9 @@ class BenchEnvironment:
         self._stack.callback(self.app_db.engine.dispose)
         self._stack.callback(self.worker_db.engine.dispose)
         deps = build_investigation_deps(self.settings, self.worker_db)
+        if self.layouts_as_of is not None:
+            day = self.layouts_as_of
+            deps.pack_for = PackRegistry(self.settings.packs_dir, layouts_as_of=day).get
         if self.model_adapter is not None:
             deps.adapter_overrides = {"mock": self.model_adapter}
         if hasattr(self.model_adapter, "call_tool"):  # a cassette also records/replays tools
@@ -351,6 +360,7 @@ def environment(
     *,
     workflow_version: str = WORKFLOW_VERSION,
     allow_port: Callable[[int], None] | None = None,
+    layouts_as_of: date | None = None,
 ) -> Iterator[BenchEnvironment]:
     with BenchEnvironment(
         settings,
@@ -359,5 +369,6 @@ def environment(
         model_adapter,
         workflow_version=workflow_version,
         allow_port=allow_port,
+        layouts_as_of=layouts_as_of,
     ) as env:
         yield env

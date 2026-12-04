@@ -39,10 +39,22 @@ no status gets `unstated`, never `accepted`. Each `SourceSpec` has a `format` (`
 `pdf_text`, `text`), a `collection` in the source system, `record` fields and optional
 `lines`, plus `header_patterns`/`lines.pattern` (named regex groups) for text layouts,
 `group_by` for CSV rows, `assertion_patterns` for supplier messages and `amount_check` for
-invoice arithmetic. `FieldSpec`: one of `path` (JSON), `column` (CSV), `group` (regex), a
-`transform` (`str`, `decimal`, `date`, `upper`, `lower`, `strip`), optional value `map`,
-`default`, `optional`. Mapping problems (missing required field, failed amount check) mark
-the document `needs_review`; values from it are not used.
+invoice arithmetic. A `pdf_text` source may list further supplier `layouts`
+(docs/pilot/supplier-format.md):
+- each has an `id`, the date it was `onboarded`, `detect` patterns that must all match a line,
+  and its own `header_patterns`, `record`, `lines` and `amount_check`;
+- a document no layout detects is read with the source's own fields; one that two detect is
+  not read;
+- a frozen evaluation reads with the layouts onboarded by its freeze date.
+A header pattern is a regex, or `{pattern, after}` to read the line directly after one matching
+`after`. Header lines that give different values make the field ambiguous, and it is not read.
+`lines` may declare a line table (`table_start`, `table_end`): every line in it must match
+`lines.pattern`, or the record is not used. `FieldSpec`: one of `path` (JSON), `column` (CSV),
+`group` (regex), a `transform` (`str`, `decimal`, `date`, `upper`, `lower`, `strip`),
+optional `date_format`, value `map`, `default`, `optional`, and `must_match` (the value must
+match it in full, or it is invalid). Mapping problems (a missing, invalid or ambiguous
+required field, a failed amount check, an unreadable table line) mark the document
+`needs_review`; values from it are not used.
 
 ## Policy (`backend/src/opsbridge/domain/policy.py`, `packs/<pack>/policies/*.yaml`)
 

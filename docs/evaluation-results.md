@@ -214,6 +214,23 @@ line amount that disagrees with quantity × price. The trials also record findin
 them. Eight records were sealed (ledger records 26–33, signed with the existing key). `make
 eval-replay-check` replays every frozen plan and reproduces both, case by case.
 
+## After the benchmark: the `har-pdf-v2` layout (3 December 2026)
+
+The four held-out misses were one supplier layout that no pack mapping was written for. On 3
+December 2026 a mapping for it was added (docs/pilot/supplier-format.md). That changes no
+result on this page:
+- **The frozen plans** replay with the supplier layouts onboarded by the day they were frozen
+  (`manifest.layouts_as_of`), so their recordings reproduce as recorded: held-out 36/40 in both
+  plans, case by case. Replayed with today's layouts, the v1 held-out split fails closed on
+  fur-heldout-218, as a replay must when its inputs change.
+- **The four cases read today** reach their labelled next steps on the rules path. That is not
+  held-out evidence, and it is not added to the 36/40: the cases have been public since 15
+  October, and the layout was mapped after their failure was documented.
+- **The new layout was measured** on 16 fresh synthetic cases, labelled before its mapping
+  existed (docs/pilot/supplier-format.md, section 5). Correct next step: 16 of 16 with the
+  layout, 6 of 16 on `main`'s code. That is engineering evidence on synthetic cases, not a
+  benchmark result.
+
 ## Limits
 
 - Corpus: 104 synthetic cases (target ~120 not reached); labels written by the same agent
