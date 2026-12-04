@@ -43,7 +43,7 @@ from opsbridge.domain.validation import (
     receipt_problems,
     receiving_event_problems,
 )
-from opsbridge.evidence.parsers import ParsedDocument
+from opsbridge.evidence.parsers import ParsedDocument, TextLine
 
 RecordType = Literal[
     "purchase_order",
@@ -69,12 +69,45 @@ class FieldSpec(_Strict):
     map: dict[str, str] | None = None
     default: str | None = None
     optional: bool = False
+    # The value as the source gives it (trimmed) must match this pattern in full, or it is
+    # refused as invalid, never shortened to the part that fits: "PO-1 / PO-2" is not a PO.
+    must_match: str | None = None
 
 
 class LinesSpec(_Strict):
     path: str | None = None  # JSON array path
     pattern: str | None = None  # regex applied to each text line (pdf_text)
     record: dict[str, FieldSpec]
+    # pdf_text: the line table runs from the line after the first match of `table_start` to the
+    # line before the next match of `table_end` (or the end). Every line in it must match
+    # `pattern`: one that does not is reported, never skipped. Without `table_start`, any
+    # line matching `pattern` is a line, wherever it is.
+    table_start: str | None = None
+    table_end: str | None = None
+
+
+class HeaderPattern(_Strict):
+    """pdf_text: a header value read from a line matching `pattern` (group `v`); with
+    `after`, only from a line directly after one matching `after` (an unlabelled value, such
+    as the supplier's name printed under the title)."""
+
+    pattern: str
+    after: str | None = None
+
+
+class LayoutSpec(_Strict):
+    """One more supplier layout for a pdf_text source (docs/pilot/supplier-format.md)."""
+
+    id: str
+    # The day the layout was added. A frozen evaluation replays with the layouts onboarded by
+    # the day it was frozen (PackRegistry(layouts_as_of=...)), so adding one cannot change
+    # what a recorded run read.
+    onboarded: date
+    detect: list[str] = Field(min_length=1)  # each must match some line of the document
+    header_patterns: dict[str, str | HeaderPattern]
+    record: dict[str, FieldSpec]
+    lines: LinesSpec | None = None
+    amount_check: bool = False
 
 
 class SourceSpec(_Strict):
@@ -84,13 +117,20 @@ class SourceSpec(_Strict):
         None  # JSON path to an array of records (json); None = document is one record
     )
     group_by: str | None = None  # CSV column grouping rows into one record
-    header_patterns: dict[str, str] = Field(
+    header_patterns: dict[str, str | HeaderPattern] = Field(
         default_factory=dict
     )  # pdf_text: field → regex with (?P<v>)
     record: dict[str, FieldSpec] = Field(default_factory=dict)
     lines: LinesSpec | None = None
     assertion_patterns: list[str] = Field(default_factory=list)  # text: regexes with named groups
     amount_check: bool = False  # pdf_text: verify line amounts and total
+    # pdf_text: further supplier layouts. A document is read with the one whose `detect`
+    # patterns all match, with the fields above when none does, and not at all when two do.
+    layouts: list[LayoutSpec] = Field(default_factory=list)
+
+    def layouts_as_of(self, day: date) -> SourceSpec:
+        """This source without the layouts onboarded after `day`."""
+        return self.model_copy(update={"layouts": [x for x in self.layouts if x.onboarded <= day]})
 
 
 class PackSpec(_Strict):
@@ -138,6 +178,7 @@ class MappingResult:
     events: list[ReceivingEvent] = field(default_factory=list)
     fields: list[ExtractedValue] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
+    layout: str | None = None  # pdf_text: the layout that read it, if not the source's own
 
     @property
     def ok(self) -> bool:
@@ -226,6 +267,12 @@ class _Reader:
                 raw, locator = getter(spec)
                 if raw is None or (isinstance(raw, str) and not raw.strip()):
                     raise _Missing(name)
+                if spec.must_match is not None and not re.fullmatch(
+                    spec.must_match, str(raw).strip()
+                ):
+                    raise ValueError(
+                        f"{str(raw).strip()[:60]!r} at {locator} is not of the expected form"
+                    )
                 value, vtype = _transform(raw, spec)
             except _Missing:
                 if spec.default is not None:
@@ -431,37 +478,102 @@ def _map_csv(
 # --- PDF text (pattern extraction) ----------------------------------------------------
 
 
+def _detected(spec: SourceSpec, parsed: ParsedDocument) -> list[LayoutSpec]:
+    """The source's further layouts whose every `detect` pattern matches some line."""
+    texts = [tl.text[:500] for tl in parsed.lines]
+    return [
+        lay for lay in spec.layouts if all(any(re.search(p, t) for t in texts) for p in lay.detect)
+    ]
+
+
+def _header_values(
+    patterns: dict[str, str | HeaderPattern], parsed: ParsedDocument
+) -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
+    """Each header value and the line it is read from: the first line that matches. When lines
+    give different values, the field is ambiguous and is not read (second dict: why)."""
+    found: dict[str, tuple[str, str]] = {}
+    conflicts: dict[str, str] = {}
+    texts = [tl.text[:500] for tl in parsed.lines]
+    for name, given in patterns.items():
+        hp = HeaderPattern(pattern=given) if isinstance(given, str) else given
+        rx = re.compile(hp.pattern)
+        after = re.compile(hp.after) if hp.after is not None else None
+        seen: list[tuple[str, str]] = []
+        for i, tl in enumerate(parsed.lines):
+            if after is not None and not (i and after.search(texts[i - 1])):
+                continue
+            m = rx.search(texts[i])
+            if m:
+                seen.append((m.group("v"), tl.locator))
+        if seen:
+            found[name] = seen[0]
+            if len({v.strip() for v, _ in seen}) > 1:
+                conflicts[name] = "; ".join(f"{v.strip()!r} at {loc}" for v, loc in seen)
+    return found, conflicts
+
+
+def _table_rows(
+    table: LinesSpec, parsed: ParsedDocument, rtype: RecordType, out: MappingResult
+) -> list[tuple[TextLine, bool]]:
+    """The lines that may be invoice lines, each with whether it must be one: inside a
+    declared line table every line must, elsewhere a line that does not match is not one."""
+    if table.table_start is None:
+        return [(tl, False) for tl in parsed.lines]
+    start_rx = re.compile(table.table_start)
+    starts = [i for i, tl in enumerate(parsed.lines) if start_rx.search(tl.text[:500])]
+    if not starts:
+        out.problems.append(f"{rtype}: the line table's heading was not found")
+        return []
+    end_rx = re.compile(table.table_end) if table.table_end is not None else None
+    end = next(
+        (
+            i
+            for i in range(starts[0] + 1, len(parsed.lines))
+            if end_rx is not None and end_rx.search(parsed.lines[i].text[:500])
+        ),
+        len(parsed.lines),
+    )
+    return [(tl, True) for tl in parsed.lines[starts[0] + 1 : end]]
+
+
 def _map_pdf_text(
     spec: SourceSpec, rtype: RecordType, parsed: ParsedDocument, doc: DocRef, out: MappingResult
 ) -> None:
-    found: dict[str, tuple[str, str]] = {}
-    for name, pattern in spec.header_patterns.items():
-        rx = re.compile(pattern)
-        for tl in parsed.lines:
-            m = rx.search(tl.text[:500])
-            if m:
-                found[name] = (m.group("v"), tl.locator)
-                break
+    detected = _detected(spec, parsed)
+    if len(detected) > 1:
+        names = ", ".join(lay.id for lay in detected)
+        out.problems.append(f"{rtype}: the document matches more than one layout ({names})")
+        return
+    form: SourceSpec | LayoutSpec = detected[0] if detected else spec
+    out.layout = detected[0].id if detected else None
+    found, conflicts = _header_values(form.header_patterns, parsed)
     # Extraction from a text layer is deterministic but not authoritative until checks pass.
     provisional = len(out.fields)
     reader = _Reader(out, doc, rtype, "parsed", "authoritative")
 
     def getter(fs: FieldSpec) -> tuple[Any, str]:
         key = fs.group or ""
+        if key in conflicts:
+            raise ValueError(f"lines give different values: {conflicts[key]}")
         if key not in found:
             raise _Missing(key)
         return found[key]
 
     refs: dict[str, SourceRef] = {}
-    header = reader.read(spec.record, getter, _prefix(rtype), rtype, refs)
+    header = reader.read(form.record, getter, _prefix(rtype), rtype, refs)
     lines = []
     complete = True
     amounts: list[tuple[Decimal, Decimal, Decimal, Decimal]] = []
-    if spec.lines is not None and spec.lines.pattern:
-        rx = re.compile(spec.lines.pattern)
-        for tl in parsed.lines:
+    if form.lines is not None and form.lines.pattern:
+        rx = re.compile(form.lines.pattern)
+        for tl, required in _table_rows(form.lines, parsed, rtype, out):
             m = rx.match(tl.text[:500])
             if not m:
+                if required:
+                    out.problems.append(
+                        f"{rtype}: the line at {tl.locator} in the line table could not be read"
+                    )
+                    complete = False
                 continue
             groups = m.groupdict()
 
@@ -475,7 +587,7 @@ def _map_pdf_text(
 
             lrefs: dict[str, SourceRef] = {}
             lv = reader.read(
-                spec.lines.record, lgetter, _line_prefix(rtype), f"{rtype}:{tl.locator}", lrefs
+                form.lines.record, lgetter, _line_prefix(rtype), f"{rtype}:{tl.locator}", lrefs
             )
             if lv is None:
                 complete = False
@@ -493,14 +605,16 @@ def _map_pdf_text(
                         )
                     except (DecimalParseError, KeyError):
                         out.problems.append(f"{rtype}: unreadable line amount at {tl.locator}")
-    if spec.amount_check:
+    if form.amount_check:
         issues = []
         with localcontext(MATCH_CONTEXT):  # exact at the largest admitted values
             for qty, price, disc, amount in amounts:
                 if qty * price - disc != amount:
                     issues.append(f"line amount {amount} != {qty} x {price} - {disc}")
             total_raw = found.get("total")
-            if total_raw is not None:
+            if "total" in conflicts:
+                issues.append(f"lines give different invoice totals: {conflicts['total']}")
+            elif total_raw is not None:
                 try:
                     if sum((a[3] for a in amounts), Decimal(0)) != parse_decimal(total_raw[0]):
                         issues.append("line amounts do not sum to the invoice total")

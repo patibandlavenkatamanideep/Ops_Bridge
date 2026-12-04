@@ -363,6 +363,26 @@ def test_the_rehearsal_export_supports_four_cases_and_names_the_fifth(tmp_path: 
         "purchase_orders": 4,
         "receipts": 3,
     }
+    assert report["layouts"] == {"the source's own": 5}  # Acme's layout, the pack's own fields
+
+
+def test_the_supplier_format_export_names_the_layout_and_each_invoice_that_must_stop(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The har-pdf-v2 demo export (docs/pilot/supplier-format.md): the preflight says which
+    layout read each PDF, and names the five invoices that must not be read, with why."""
+    assert cli.main(["supplier-format-export", "--out", str(tmp_path)]) == 0
+    report = check_export(
+        ExportSource(tmp_path / "demo-furniture"),
+        PackRegistry(REPO_ROOT / "packs").get("furniture"),
+    )
+    assert report["layouts"] == {"har-pdf-v2": 14, "the source's own": 2}
+    blocked = {c["invoice"]: c["blocking"] for c in report["cases"] if not c["evaluable"]}
+    assert sorted(blocked) == ["HOS-9721", "HOS-9723", "HOS-9725", "HOS-9727", "NCI-26-0415"]
+    assert "'PO-9721 / PO-9722' at pdf:page=1;line=4" in blocked["HOS-9721"][0]
+    assert "the line at pdf:page=1;line=9 in the line table" in blocked["HOS-9725"][0]
+    assert cli.main(["supplier-format-export", "--out", str(tmp_path)]) == 2  # never over one
+    assert "Refusing" in capsys.readouterr().out
 
 
 def test_the_rehearsal_export_never_writes_over_an_export(

@@ -58,7 +58,8 @@ allocations, plain-text supplier messages):
 | Record | Required | Optional |
 |---|---|---|
 | Purchase order (JSON) | `po_number`, `supplier.id`, `supplier.name`, `currency`, `status` (`OPEN`, `CLOSED`, `CANCELLED`); per line `line_no`, `qty_ordered`, `uom`, `unit_price` | per line `sku`, `description`, `discount` (default 0) |
-| Invoice (PDF with a text layer, one supplier layout) | `Invoice No:`, `Invoice Date:` (YYYY-MM-DD), `Supplier:`, `Currency:`, `Total:`; per line number, description, quantity, unit, unit price, discount, `GOODS` or `CHARGE`, amount | `Supplier ID:`, `PO Reference:`; per line the PO line and SKU |
+| Invoice (PDF with a text layer), Acme's layout | `Invoice No:`, `Invoice Date:` (YYYY-MM-DD), `Supplier:`, `Currency:`, `Total:`; per line number, description, quantity, unit, unit price, discount, `GOODS` or `CHARGE`, amount | `Supplier ID:`, `PO Reference:`; per line the PO line and SKU |
+| Invoice (PDF with a text layer), Harbor's `har-pdf-v2`, when it prints `TAX INVOICE` and `Supplier code: SUP-HAR` (docs/pilot/supplier-format.md) | the name under the title, `Document number:`, `Date of issue:` (DD/MM/YYYY), `Amounts in`, `Total due`; per line, in fixed-width columns: position, description, quantity, unit, price, net | `Supplier code:`, `Customer order:` (one reference); per line the article. No PO line, discount or type is printed: lines match by a unique article, the discount is taken as 0 and the type as goods, each cited as the pack's own |
 | Receipt (CSV, one row per movement) | `receipt_id`, `po_ref`, `po_line`, `received_on` (YYYY-MM-DD), `qty`, `uom`, `movement` (`RECEIPT` or `RETURN`), `status` (`ACCEPTED`, `REJECTED`, `REVERSED`) | `reason` (why receiving rejected the units) |
 | Receiving event (CSV, one row per event; docs/receiving-disposition.md, section 3) | `event_id`, `event`, `po_ref`, `po_line`; `qty` and `uom` for rejections, returns, replacement deliveries and acceptances and posted credits; what it refers to (`receipt_id` or `follows`) | `occurred_on` (date or zoned time), `invoice` and `document` (a posted credit names both), `reason` |
 | Allocation history (JSON) | per entry `invoice`, `po`, `po_line`, `qty`, `state` (`MATCHED`, `CANCELLED`) | none |
@@ -141,7 +142,8 @@ Run it before the first case, on the export exactly as delivered:
       --export <export dir>/<tenant slug> --pack <pack id> --out <check.json>
 
 It reads every record the way an investigation does and stores nothing. It reports:
-- **What was loaded:** records that parsed and mapped, by collection.
+- **What was loaded:** records that parsed and mapped, by collection, and which layout read
+  each PDF (since 3 December 2026).
 - **Which cases can be evaluated:** for each invoice, `evaluable` or the reasons it cannot be
   evaluated reliably. Reasons include the invoice or its order unreadable, a record listed
   under that order with a problem, the order missing, and a partial export. Notes, such as no
@@ -163,6 +165,7 @@ them naming an order the export lacks):
     …/demo-furniture: 13 records checked with furniture@v1 (extracted_at …, complete)
     This installation: outbound writes disabled; investigations read …/var/pilot/export
       loaded: invoices 5, messages 1, purchase_orders 4, receipts 3
+      PDF documents by the layout that read them: the source's own 5
       cases: 4 of 5 invoice(s) can be evaluated; 1 cannot be evaluated reliably
         INV-8405 (PO-4005): purchase order PO-4005 is not in this export, so an investigation will find no purchase order
         note, INV-8403: no receipt is exported for PO-4003: the investigation will report the receiving record as missing (needs information), never as zero received

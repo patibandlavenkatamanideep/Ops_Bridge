@@ -57,6 +57,55 @@ sources:
         unit_price: {group: unit_price, transform: decimal}
         discount_amount: {group: discount_amount, transform: decimal}
         kind: {group: kind, map: {GOODS: goods, CHARGE: charge}}
+    # The fields above read Acme's layout (acme-pdf-v1). Further supplier layouts follow
+    # (docs/pilot/supplier-format.md). An invoice is read with the layout whose `detect`
+    # patterns all match its lines, with the fields above when none does, and not at all when
+    # two do. `onboarded` dates a layout: a frozen evaluation replays without the layouts
+    # onboarded after it was frozen.
+    layouts:
+      # Harbor Office Systems' "TAX INVOICE": labels on the left, a day-first date, the
+      # supplier's name unlabelled under the title, fixed-width lines without a PO line,
+      # discount or type column, and "Total due <currency> <amount>".
+      - id: har-pdf-v2
+        onboarded: 2026-12-03
+        detect: ['^TAX INVOICE$', '^Supplier code:\s*SUP-HAR\s*$']
+        amount_check: true
+        header_patterns:
+          invoice_number: '\bDocument number:\s*(?P<v>[A-Z0-9][A-Z0-9-]*)(?:\s|$)'
+          invoice_date: '\bDate of issue:\s*(?P<v>\d{2}/\d{2}/\d{4})\s*$'
+          # The unlabelled line under the title; a labelled line there ("Document number: …")
+          # is not a name, and the name is then missing.
+          supplier_name: {after: '^TAX INVOICE$', pattern: '^(?P<v>[^\s:][^:]*?)\s*$'}
+          supplier_id: '^Supplier code:\s*(?P<v>[A-Z0-9-]+)\s*$'
+          po_number: '^Customer order:\s*(?P<v>.*?)\s*$'
+          currency: '^Amounts in (?P<v>[A-Z]{3})\s*$'
+          total: '^Total due [A-Z]{3} (?P<v>[0-9][0-9.,]*)\s*$'
+        record:
+          invoice_number: {group: invoice_number, transform: upper}
+          invoice_date: {group: invoice_date, transform: date, date_format: '%d/%m/%Y'}
+          supplier_id: {group: supplier_id, transform: upper, optional: true}
+          supplier_name: {group: supplier_name}
+          # One order reference, or the invoice is not read: "PO-1 / PO-2" is refused.
+          po_number: {group: po_number, transform: upper, optional: true, must_match: '[A-Z0-9][A-Z0-9-]*'}
+          currency: {group: currency, transform: upper}
+        lines:
+          table_start: '^Pos\s+Article\s+Description\s+Qty\s+Unit\s+Price\s+Net$'
+          table_end: '^Total due\b'
+          # Fixed-width columns as the heading prints them: Pos 4, Article 10, Description 25,
+          # Qty 5 (right-aligned), Unit 5, Price 9 and Net 9 (right-aligned). A blank column
+          # is missing, never borrowed from its neighbour.
+          pattern: '^(?P<line_number>[0-9][0-9 ]{3}) (?P<item_code>.{10}) (?P<description>.{25}) (?P<quantity>[0-9 .,]{5})  (?P<unit>.{5}) (?P<unit_price>[0-9 .,]{9})  (?P<amount>[0-9 .,]{9})$'
+          record:
+            line_number: {group: line_number}
+            item_code: {group: item_code, transform: upper, optional: true}
+            description: {group: description}
+            quantity: {group: quantity, transform: decimal}
+            unit: {group: unit}
+            unit_price: {group: unit_price, transform: decimal}
+            # Not printed. Net must equal quantity x unit price, so a discount the supplier
+            # applied fails the amount check instead of being assumed.
+            discount_amount: {transform: decimal, default: "0"}
+            kind: {default: goods}  # not printed; every line is read as goods
   goods_receipt:
     format: csv
     collection: receipts

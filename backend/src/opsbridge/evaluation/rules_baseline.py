@@ -84,8 +84,8 @@ class Verdict:
 
 
 class PolicyBook:
-    def __init__(self, packs_dir: Path) -> None:
-        self.packs = PackRegistry(packs_dir)
+    def __init__(self, packs_dir: Path, layouts_as_of: date | None = None) -> None:
+        self.packs = PackRegistry(packs_dir, layouts_as_of=layouts_as_of)
         self.policies: list[ReconciliationPolicy] = [
             load_policy_file(p).policy for p in sorted(packs_dir.glob("*/policies/*.yaml"))
         ]

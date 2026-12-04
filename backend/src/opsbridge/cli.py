@@ -338,6 +338,7 @@ def _eval_bench(args: argparse.Namespace) -> int:
                 REPO_ROOT / "var" / "eval" / run_id,
                 cast(ModelAdapter, adapter),
                 workflow_version=mf.workflow_version_of(frozen),
+                layouts_as_of=mf.layouts_as_of(frozen),
                 allow_port=guard.allow,
             ) as env,
         ):
@@ -505,6 +506,7 @@ def _replay_plan(benchmark: str, splits: list[str]) -> bool:
                     REPO_ROOT / "var" / "eval" / check_id,
                     cast(ModelAdapter, adapter),
                     workflow_version=mf.workflow_version_of(frozen),
+                    layouts_as_of=mf.layouts_as_of(frozen),
                     allow_port=guard.allow,
                 ) as env,
             ):
@@ -774,6 +776,15 @@ def _aware_time(value: str) -> Any:
     return t
 
 
+def _day(value: str) -> Any:
+    from datetime import date
+
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a date (YYYY-MM-DD)") from exc
+
+
 def _eval_labels(args: argparse.Namespace) -> int:
     """Labellers' agreement and the adjudicated reference for evaluation v2 (A10). Exit 0
     when every disagreement is adjudicated, 1 while some are not, 2 when a file is refused."""
@@ -960,6 +971,9 @@ def _export_check(args: argparse.Namespace) -> int:
     )
     loaded = ", ".join(f"{c} {n}" for c, n in result["loaded"].items()) or "nothing"
     print(f"  loaded: {loaded}")
+    if result["layouts"]:
+        read_with = ", ".join(f"{name} {n}" for name, n in result["layouts"].items())
+        print(f"  PDF documents by the layout that read them: {read_with}")
     cases = result["cases"]
     blocked = [c for c in cases if not c["evaluable"]]
     print(
@@ -979,6 +993,54 @@ def _export_check(args: argparse.Namespace) -> int:
     return 1 if problems or blocked else 0
 
 
+def _invoice_chain(args: argparse.Namespace) -> int:
+    """How one synthetic case's invoice is read, and what the rules conclude from it: the text
+    the parser found, line by line; the fields the pack mapped from it, or why it could not;
+    and the outcome the rules path reaches (the same rules an investigation runs). For
+    scenario corpora only (fixtures/scenarios); nothing is stored."""
+    import uuid
+
+    from opsbridge.canonical import sha256_bytes
+    from opsbridge.config import get_settings
+    from opsbridge.evaluation.rules_baseline import PolicyBook, evaluate
+    from opsbridge.evidence.parsers import parse
+    from opsbridge.mapping import DocRef, map_document
+    from opsbridge.simulator.scenarios import load_corpus, render
+
+    found = [s for s in load_corpus(Path(args.corpus)).scenarios if s.id == args.case]
+    if not found:
+        print(_shown(f"Refusing: {args.corpus} has no case {args.case!r}"))
+        return 2
+    [s] = found
+    book = PolicyBook(get_settings().packs_dir, layouts_as_of=args.layouts_as_of)
+    pack = book.packs.get(s.pack)
+    [(collection, key, body, ctype, _po)] = [r for r in render(s) if r[0] == "invoices"]
+    print(_shown(f"{s.id} ({s.pack} pack, invoice template {s.template}): {s.description}"))
+    parsed = parse(body, ctype)
+    print(f"1. The source: {collection}/{key} ({ctype}, {sha256_bytes(body)}): {parsed.status}")
+    for tl in parsed.lines:
+        print(_shown(f"     {tl.locator:<20} {tl.text}"))
+    if parsed.status == "parsed":
+        doc = DocRef(str(uuid.uuid4()), str(uuid.uuid4()), sha256_bytes(body))
+        mapped = map_document(pack, "invoice", parsed, doc)
+        layout = f"layout {mapped.layout}" if mapped.layout else "the invoice source's own fields"
+        print(
+            f"2. What the {pack.pack_id} pack read from it ({layout}): {len(mapped.fields)} field(s)"
+        )
+        for f in mapped.fields:
+            print(_shown(f"     {f.record_key}  {f.field_path} = {f.value!r}  ({f.locator})"))
+        print(f"   Problems: {len(mapped.problems)}")
+        for problem in mapped.problems:
+            print(_shown(f"     {problem}"))
+    else:
+        print(_shown(f"2. Not read: {parsed.detail}"))
+    v = evaluate(s, book)
+    print(f"3. The rules path: {v.outcome}, next action {v.next_action}")
+    print(f"     findings: {', '.join(v.finding_codes) or 'none'}")
+    print(f"     the case's label: {v.expected_outcome}, next action {v.expected_next_action}")
+    return 0
+
+
 def _pilot_rehearsal_export(args: argparse.Namespace) -> int:
     from datetime import UTC, datetime
 
@@ -991,6 +1053,26 @@ def _pilot_rehearsal_export(args: argparse.Namespace) -> int:
         print(f"Refusing: {exc}")
         return 2
     print(f"wrote the synthetic rehearsal export to {root} (extracted_at now; not customer data)")
+    return 0
+
+
+def _supplier_format_export(args: argparse.Namespace) -> int:
+    """The har-pdf-v2 cases (docs/pilot/supplier-format.md) as an export for the demo tenant."""
+    from datetime import UTC, datetime
+
+    from opsbridge.pilot.format_cases import DEV, FRESH, load_set, write_format_export
+    from opsbridge.pilot.rehearsal import ExportExists
+
+    cases = load_set(FRESH if args.set == "fresh" else DEV).cases
+    try:
+        root = write_format_export(cases, Path(args.out), datetime.now(UTC))
+    except ExportExists as exc:
+        print(f"Refusing: {exc}")
+        return 2
+    print(
+        f"wrote {len(cases)} synthetic {args.set} supplier-format cases to {root} "
+        "(extracted_at now; not customer data)"
+    )
     return 0
 
 
@@ -1316,6 +1398,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=_export_check)
 
     p = sub.add_parser(
+        "invoice-chain",
+        help="how a synthetic case's invoice is read and what the rules conclude, storing nothing",
+    )
+    p.add_argument("--corpus", required=True, help="a scenario corpus (fixtures/scenarios/*.yaml)")
+    p.add_argument("--case", required=True, help="the case id")
+    p.add_argument(
+        "--layouts-as-of",
+        type=_day,
+        help="read with only the supplier layouts onboarded by this day (YYYY-MM-DD)",
+    )
+    p.set_defaults(func=_invoice_chain)
+
+    p = sub.add_parser(
         "pilot-rehearsal-export",
         help="write the synthetic pilot rehearsal cases as an export (docs/pilot/quickstart.md)",
     )
@@ -1337,6 +1432,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="with --seed-simulator: write only the events recorded after approval",
     )
     p.set_defaults(func=_receiving_pack)
+
+    p = sub.add_parser(
+        "supplier-format-export",
+        help="write the synthetic har-pdf-v2 cases as an export (docs/pilot/supplier-format.md)",
+    )
+    p.add_argument("--out", required=True, help="the export directory (one folder per tenant)")
+    p.add_argument("--set", choices=["fresh", "dev"], default="fresh", help="which cases")
+    p.set_defaults(func=_supplier_format_export)
 
     p = sub.add_parser(
         "end-sessions", help="end a person's live sessions now (back-channel logout missed)"
