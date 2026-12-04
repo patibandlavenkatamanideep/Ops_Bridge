@@ -1,9 +1,10 @@
 # OpsBridge status
 
-Last updated 2026-12-03. `main` is at `891a2ff`, PR #59's merge of 3 December, and its push
-run (47077610580) passed every job. Before it, PR #58 (`1108dc3`, 1 December UTC) pinned the
-fix for a new HIGH advisory in zlib, CVE-2026-85091, which had failed the image gate on PR
-#55's merge (`d3af9ff`) and PR #57's (`a8bd503`) on 30 November.
+Last updated 2026-12-04. `main` is at `3d81c37`, PR #66's merge of 4 December (the
+`har-pdf-v2` supplier invoice layout), and its push run (47359724719) passed every job. Before
+it, PR #59 (`891a2ff`, 3 December) re-checked the pilot quickstart, and PR #58 (`1108dc3`,
+1 December UTC) pinned the fix for a new HIGH advisory in zlib, CVE-2026-85091, which had
+failed the image gate on PR #55's merge (`d3af9ff`) and PR #57's (`a8bd503`) on 30 November.
 
 This page says what is true now. The journal of how it got here, 14 October to 5 November, is
 [docs/status-history.md](status-history.md); findings, evidence and blockers per review are in
@@ -22,7 +23,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 | Supplier invoice layouts | Two in the furniture pack: Acme's, and Harbor's `har-pdf-v2` (PR #66, docs/pilot/supplier-format.md). On 16 fresh synthetic cases labelled before its mapping: correct next step 16/16, against 6/16 on `main`'s code. No real supplier's invoice has been read |
 | Staging | Not provisioned. The runtime depends on a parser-sandbox check on AWS (docs/deployment.md) |
 | Pilot | Not started. Prepared and checked on synthetic data: protocol `opsbridge-pilot/2`, a per-case export check, and a rules-only dry run with outbound writes disabled (docs/pilot/quickstart.md). The external first pass is blocked: no authorized export, reviewer or authorization |
-| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `891a2ff` (PR #59), checked in a clean worktree of it on 3 December, as they did on `1108dc3` (PR #58) on 1 December (UTC). `6829afa`, which passed them on 28 November, no longer qualifies: a release built from it fails the vulnerability scan on CVE-2026-85091 (zlib), as one from `53da540` fails on the 28 November advisories. The tag `v0.1.0-alpha.1` goes on `891a2ff`; pushing it is the owner's |
+| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `3d81c37` (PR #66), checked in a clean worktree of it on 4 December, as they did on `891a2ff` (PR #59) on 3 December and `1108dc3` (PR #58) on 1 December (UTC). `6829afa`, which passed them on 28 November, no longer qualifies: a release built from it fails the vulnerability scan on CVE-2026-85091 (zlib), as one from `53da540` fails on the 28 November advisories. The tag `v0.1.0-alpha.1` goes on `3d81c37`; pushing it is the owner's |
 
 ## Open work in the repository
 
@@ -129,7 +130,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 ## Next executable task
 
-1. Owner: merge PR #60. Push `v0.1.0-alpha.1` on `891a2ff`, where the release checks pass
+1. Owner: merge PR #60. Push `v0.1.0-alpha.1` on `3d81c37`, where the release checks pass
    (`release_check.py`); not on `6829afa`, whose image now fails the scan. Then the Dependabot
    PRs, each after "Update branch".
 2. Owner: the pilot's inputs above: an authorized, sanitized export, one AP or procurement
@@ -140,14 +141,23 @@ This page says what is true now. The journal of how it got here, 14 October to 5
    route) and whether a disputed quantity holds the whole invoice or only the disputed
    portion. Each is published as a new policy version; until then the split is shown and the
    payment recommendation left unresolved.
-5. Owner: merge PR #66 (the `har-pdf-v2` layout). Decide two receiving rules changes it
-   found, each a new rules version: ask for evidence that promised replacements were received
-   or accepted, and give a disputed rejection its own record (docs/pilot/supplier-format.md,
+5. Owner: decide two receiving rules changes that the `har-pdf-v2` cases (PR #66) found,
+   each a new rules version: ask for evidence that promised replacements were received or
+   accepted, and give a disputed rejection its own record (docs/pilot/supplier-format.md,
    section 7).
 6. Locally, while waiting: nothing in the brief can advance without these inputs except
    preparation already done. New findings get a regression test first, as before.
 
 ## Recent entries
+
+### 2026-12-04: PR #66 merged; the release qualifies on `3d81c37`
+- PR #66 merged as `3d81c37`. `main`'s push run on it (47359724719) passed all four jobs on
+  the first attempt, and `release_check.py versions`, `describe` and `ci` pass there, checked
+  in a clean worktree of it. Unlike #59, #66 changed code the image copies (the mapper and
+  the furniture pack); that run built and scanned the image again. The tag goes on `3d81c37`.
+- PR #60 has `main` merged in. The two PRs conflicted only in these records. On the merge:
+  unit 955, integration 333, frontend 18, the canary 64/64 with no change, and every frozen
+  recording reproduces case by case (held-out 36/40, security 7/7).
 
 ### 2026-12-03: a second supplier invoice layout, `har-pdf-v2` (PR #66)
 - The four held-out misses of 15 October were one unmapped layout. On `main`'s code its
