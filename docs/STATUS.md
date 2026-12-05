@@ -1,10 +1,11 @@
 # OpsBridge status
 
-Last updated 2026-12-04. `main` is at `3d81c37`, PR #66's merge of 4 December (the
-`har-pdf-v2` supplier invoice layout), and its push run (47359724719) passed every job. Before
-it, PR #59 (`891a2ff`, 3 December) re-checked the pilot quickstart, and PR #58 (`1108dc3`,
-1 December UTC) pinned the fix for a new HIGH advisory in zlib, CVE-2026-85091, which had
-failed the image gate on PR #55's merge (`d3af9ff`) and PR #57's (`a8bd503`) on 30 November.
+Last updated 2026-12-05. `main` is at `a142b09`, PR #60's merge of 5 December (a revision's
+records paired by identifier), and its push run (47495026576) passed every job. Before it, PR
+#66 (`3d81c37`, 4 December) added the `har-pdf-v2` supplier invoice layout. Earlier, PR #58
+(`1108dc3`, 1 December UTC) pinned the fix for a new HIGH advisory in zlib, CVE-2026-85091,
+which had failed the image gate on PR #55's merge (`d3af9ff`) and PR #57's (`a8bd503`) on
+30 November.
 
 This page says what is true now. The journal of how it got here, 14 October to 5 November, is
 [docs/status-history.md](status-history.md); findings, evidence and blockers per review are in
@@ -15,7 +16,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 | Level | State |
 |---|---|
 | Local | Built and verified on macOS: unit 955 passed (5 Linux-only skipped, and the live tests), integration 333 on real PostgreSQL, Keycloak and MCP, canary 64/64, 34 receipts verify, every recorded run replays case by case |
-| Hosted CI | Passing on `main` at `3d81c37` (run 47359724719; PR #66). On `d3af9ff` and `a8bd503`, 30 November, every job passed but the image gate, on a new zlib advisory that PR #58 (`1108dc3`) pins the fix for, as on 28 November before PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
+| Hosted CI | Passing on `main` at `a142b09` (run 47495026576; PR #60). On `d3af9ff` and `a8bd503`, 30 November, every job passed but the image gate, on a new zlib advisory that PR #58 (`1108dc3`) pins the fix for, as on 28 November before PR #56's pins. CI also runs what this host cannot: the image build and scan, the parser sandbox (Landlock and seccomp), OCR, and the browser tests |
 | Real model | Not evaluated: no credential, budget or labellers; the deterministic mock only |
 | Task tracker | Contract-tested against a fake of GitHub's API; no live write |
 | Purchasing source | The simulator and hand-written exports only; no customer system or export has been read |
@@ -23,7 +24,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 | Supplier invoice layouts | Two in the furniture pack: Acme's, and Harbor's `har-pdf-v2` (PR #66, docs/pilot/supplier-format.md). On 16 fresh synthetic cases labelled before its mapping: correct next step 16/16, against 6/16 on `main`'s code. No real supplier's invoice has been read |
 | Staging | Not provisioned. The runtime depends on a parser-sandbox check on AWS (docs/deployment.md) |
 | Pilot | Not started. Prepared and checked on synthetic data: protocol `opsbridge-pilot/2`, a per-case export check, and a rules-only dry run with outbound writes disabled (docs/pilot/quickstart.md). The external first pass is blocked: no authorized export, reviewer or authorization |
-| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `3d81c37` (PR #66), checked in a clean worktree of it on 4 December, as they did on `891a2ff` (PR #59) on 3 December and `1108dc3` (PR #58) on 1 December (UTC). `6829afa`, which passed them on 28 November, no longer qualifies: a release built from it fails the vulnerability scan on CVE-2026-85091 (zlib), as one from `53da540` fails on the 28 November advisories. The tag `v0.1.0-alpha.1` goes on `3d81c37`; pushing it is the owner's |
+| Release | None published. `release_check.py versions`, `describe` and `ci` pass on `a142b09` (PR #60), checked in a clean worktree of it on 5 December, as they did on `3d81c37` (PR #66) on 4 December, `891a2ff` (PR #59) on 3 December and `1108dc3` (PR #58) on 1 December (UTC). `6829afa`, which passed them on 28 November, no longer qualifies: a release built from it fails the vulnerability scan on CVE-2026-85091 (zlib), as one from `53da540` fails on the 28 November advisories. The tag `v0.1.0-alpha.1` goes on `a142b09`; pushing it is the owner's |
 
 ## Open work in the repository
 
@@ -67,8 +68,9 @@ This page says what is true now. The journal of how it got here, 14 October to 5
   layout. Five small mapper features; frozen replays read with the layouts of their
   freeze; fresh cases, errata, a demo export and its browser check
   (docs/pilot/supplier-format.md).
-- **PR #60**: since approval, a revision's records are paired by the identifiers the document
-  gives them, not by position; these records. Up to date with `main` (#66 merged in).
+- **Merged on 5 December:** **PR #60** as `a142b09`: since approval, a revision's records are
+  paired by the identifiers the document gives them, not by position.
+- **PR #67**: these records.
 - **Dependabot:** #61 (the UI build stage's Node image), #62 (npm minor and patch; it
   replaced #51), #63 (Python minor and patch), #64 (pypdf 6.21.4 to 7.2.0, a major
   version), #65 (types-pyyaml), #43 (actions), and the older frontend majors #12, #10 and
@@ -130,7 +132,7 @@ This page says what is true now. The journal of how it got here, 14 October to 5
 
 ## Next executable task
 
-1. Owner: merge PR #60. Push `v0.1.0-alpha.1` on `3d81c37`, where the release checks pass
+1. Owner: merge PR #67. Push `v0.1.0-alpha.1` on `a142b09`, where the release checks pass
    (`release_check.py`); not on `6829afa`, whose image now fails the scan. Then the Dependabot
    PRs, each after "Update branch".
 2. Owner: the pilot's inputs above: an authorized, sanitized export, one AP or procurement
@@ -149,6 +151,13 @@ This page says what is true now. The journal of how it got here, 14 October to 5
    preparation already done. New findings get a regression test first, as before.
 
 ## Recent entries
+
+### 2026-12-05: PR #60 merged; the release qualifies on `a142b09` (PR #67)
+- PR #60 merged as `a142b09`. `main`'s push run on it (47495026576) passed all four jobs on
+  the first attempt, and `release_check.py versions`, `describe` and `ci` pass there,
+  checked in a clean worktree of it. #60 changed code the image copies (revision pairing,
+  the receiving service and the Receiving panel); that run built and scanned the image
+  again. The tag goes on `a142b09`.
 
 ### 2026-12-04: PR #66 merged; the release qualifies on `3d81c37`
 - PR #66 merged as `3d81c37`. `main`'s push run on it (47359724719) passed all four jobs on
