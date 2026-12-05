@@ -1039,6 +1039,8 @@ export interface components {
             before: string | null;
             /** Field Path */
             field_path: string;
+            /** Record */
+            record: string;
             /** Record Key */
             record_key: string;
             /** Record Type */

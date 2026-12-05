@@ -89,7 +89,7 @@ test("an unknown quantity reads unknown, never zero", async () => {
 
 test("a revised document lists the values that differ, and a correction its reason", async () => {
   const qty = { record_type: "goods_receipt", record_key: "goods_receipt:GR-4713:row2",
-    field_path: "receipt_line.quantity", before: "20", after: "18" };
+    record: "goods receipt GR-4713, PO line 1", field_path: "receipt_line.quantity", before: "20", after: "18" };
   const since = { ...view.since_approval[0], requires: "review: the approval does not carry over to the changed evidence",
     changes: [
       { change: "revised", document_title: "goods receipt GR-4713", kind: "goods_receipt", version_no: 2,
@@ -104,9 +104,11 @@ test("a revised document lists the values that differ, and a correction its reas
   renderAt("/t/demo-furniture/cases/c1", "/t/:tenant/cases/:caseId", <ReceivingPanel tenant="demo-furniture" caseId="c1" />);
   expect(await screen.findByText(/revised: goods receipt GR-4713 version 2 \(approved on version 1\)/)).toBeInTheDocument();
   const [revised, corrected] = screen.getAllByRole("list", { name: "Values that differ: goods receipt GR-4713" });
-  expect(revised).toHaveTextContent("receipt_line.quantity (goods_receipt:GR-4713:row2): 20 → 18");
+  // Named as the document names the record, not by where it sits (row 2).
+  expect(revised).toHaveTextContent("goods receipt GR-4713, PO line 1: receipt_line.quantity 20 → 18");
   expect(revised).toHaveTextContent("and 3 more");
-  expect(corrected).toHaveTextContent("receipt_line.quantity (goods_receipt:GR-4713:row2): 18 → 17");
+  expect(revised).not.toHaveTextContent("row2");
+  expect(corrected).toHaveTextContent("goods receipt GR-4713, PO line 1: receipt_line.quantity 18 → 17");
   expect(screen.getByText(/corrected: goods receipt GR-4713 version 2/)).toHaveTextContent(
     "reason given: One more unit found damaged on the dock");
 });

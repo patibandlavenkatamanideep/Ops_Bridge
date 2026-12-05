@@ -157,7 +157,10 @@ class TimelineEntryOut(BaseModel):
 
 class FieldChangeOut(BaseModel):
     record_type: str
-    record_key: str
+    record_key: str  # where the record sits in this version (a JSON index, CSV row, PDF line)
+    # The record as the document names it ("goods receipt GR-1, PO line 2"); a revision's
+    # records are paired by this, not by position.
+    record: str
     field_path: str
     before: str | None
     after: str | None

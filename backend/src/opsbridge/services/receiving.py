@@ -31,6 +31,7 @@ from opsbridge.domain.receiving import (
 )
 from opsbridge.domain.records import SourceRef
 from opsbridge.evidence.records import load_match_input
+from opsbridge.evidence.revisions import Values, differences, labels
 from opsbridge.persistence.db import Database
 from opsbridge.persistence.models import (
     ApprovalDecision,
@@ -294,7 +295,7 @@ def _timeline(
     return sorted(entries, key=lambda e: (e["recorded_at"], e["kind"], e["id"]))
 
 
-def _values(s: Session, version_id: uuid.UUID) -> dict[tuple[str, str, str], str | None]:
+def _values(s: Session, version_id: uuid.UUID) -> Values:
     """A version's extracted values, as the source delivered them (corrections apart)."""
     rows = s.execute(
         select(
@@ -307,22 +308,11 @@ def _values(s: Session, version_id: uuid.UUID) -> dict[tuple[str, str, str], str
     return {(rtype, key, path): value for rtype, key, path, value in rows}
 
 
-def _differences(
-    before: dict[tuple[str, str, str], str | None], after: dict[tuple[str, str, str], str | None]
-) -> tuple[list[dict[str, Any]], int]:
-    """The fields whose value differs between two versions, the first `_FIELDS_SHOWN` of them in
-    record order, and how many more there are."""
-    diffs = [
-        {
-            "record_type": k[0],
-            "record_key": k[1],
-            "field_path": k[2],
-            "before": before.get(k),
-            "after": after.get(k),
-        }
-        for k in sorted(before.keys() | after.keys())
-        if before.get(k) != after.get(k)
-    ]
+def _differences(before: Values, after: Values) -> tuple[list[dict[str, Any]], int]:
+    """The fields whose value differs between two versions, records paired by what the document
+    says they are (evidence/revisions.py); the first `_FIELDS_SHOWN` of them, and how many more
+    there are."""
+    diffs = differences(before, after)
     return diffs[:_FIELDS_SHOWN], max(0, len(diffs) - _FIELDS_SHOWN)
 
 
@@ -371,10 +361,14 @@ def _corrections(s: Session, versions: set[uuid.UUID], since: datetime) -> list[
         .order_by(FieldCorrection.created_at, FieldCorrection.id)
     ).all()
     changes = []
+    named: dict[uuid.UUID, dict[tuple[str, str], str]] = {}
     for c, f, version, doc in rows:
+        if version.id not in named:
+            named[version.id] = labels(_values(s, version.id))
         field = {
             "record_type": f.record_type,
             "record_key": f.record_key,
+            "record": named[version.id].get((f.record_type, f.record_key), f.record_key),
             "field_path": f.field_path,
             "before": c.previous_value,
             "after": c.new_value,

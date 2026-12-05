@@ -278,7 +278,13 @@ They also show:
   - **a document added, or no longer current;**
   - **a document revised:** a new version of one the approval rested on is one change, with
     the values that differ between the two versions, as the source delivered each. The first
-    100 are listed and the rest counted;
+    100 are listed and the rest counted. Since 1 December 2026 the records of the two versions
+    are paired by what the document says they are, not where they sit
+    (`evidence/revisions.py`): a PO or invoice line by its line number, a receipt row by its
+    PO line within its receipt, an event by its ID. Rows that share a name, such as one PO
+    line's receipt, return and rejection rows, pair identical rows first and the rest in
+    order. A line inserted above another is then the only change listed. Each value is named
+    as the document names its record ("goods receipt GR-1, PO line 1 (entry 2)");
   - **a correction recorded after the approval:** the field, its value before and after, and
     the reason given.
 - **What that requires:** review, or reconciliation of an action already carried out. When
@@ -378,6 +384,8 @@ applies:
   execution, the case view, tenant isolation, and routing under the synthetic policy version.
 - `backend/tests/integration/test_migration_0025.py`: the migration.
 - `backend/tests/integration/test_migration_0026.py`: the refusal reasons' migration.
+- `backend/tests/evidence/test_revisions.py`: how a revision's records pair, on values the
+  furniture pack extracts from CSV, JSON and PDF sources.
 - `frontend/src/pages/case/ReceivingPanel.test.tsx`: the tab.
 
 ## 10. Versions and earlier runs
@@ -414,9 +422,10 @@ cite, which includes the events they applied. Test: `tests/integration/test_mcp.
   show the system now. A change committed upstream after the dispatch-time check is too late
   for that write.
 - **Material changes:** any evidence change invalidates an approval, even an immaterial one.
-- **Revised documents:** values are compared field by field, but lines are paired by their
-  position in the document (a JSON index, a CSV row, a PDF line). A line inserted or removed
-  shows every later line as changed.
+- **Revised documents:** lines are paired by the identifiers the document gives them
+  (section 7), so a document that renumbers its lines is read as it says: line 2 is whatever
+  it now calls line 2. Rows that share a name and changed pair in their order of appearance.
+  A supplier message's claims have no identifier and always pair in order.
 - **Disposition owners:** no shipped policy names one, and the demo tenant's policy sends
   rejected goods to manual review. Configuring one is the organization's decision. The
   synthetic example version names one only to test routing (section 5).

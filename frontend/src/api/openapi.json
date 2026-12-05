@@ -1165,6 +1165,10 @@
             "title": "Field Path",
             "type": "string"
           },
+          "record": {
+            "title": "Record",
+            "type": "string"
+          },
           "record_key": {
             "title": "Record Key",
             "type": "string"
@@ -1177,6 +1181,7 @@
         "required": [
           "record_type",
           "record_key",
+          "record",
           "field_path",
           "before",
           "after"

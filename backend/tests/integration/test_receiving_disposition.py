@@ -693,8 +693,17 @@ def test_a_correction_after_approval_is_listed_with_its_values_and_reason(
         "Two units found damaged on the dock",
     )
     assert [
-        (f["record_key"], f["field_path"], f["before"], f["after"]) for f in change["fields"]
-    ] == [(qty["record_key"], "receipt_line.quantity", "20", "18")]
+        (f["record_key"], f["record"], f["field_path"], f["before"], f["after"])
+        for f in change["fields"]
+    ] == [
+        (
+            qty["record_key"],
+            "goods receipt GR-4712, PO line 1",
+            "receipt_line.quantity",
+            "20",
+            "18",
+        )
+    ]
     assert since["requires"] == "review: the approval does not carry over to the changed evidence"
     assert op["refusal_reasons"] == [STALE]
 
@@ -721,8 +730,47 @@ def test_a_revised_receipt_is_one_change_listing_the_values_that_differ(
         2,
     )
     assert change["previous_version_no"] == 1
-    assert [(f["field_path"], f["before"], f["after"]) for f in change["fields"]] == [
-        ("receipt_line.quantity", "20", "18")
+    assert [(f["record"], f["field_path"], f["before"], f["after"]) for f in change["fields"]] == [
+        ("goods receipt GR-4713, PO line 1", "receipt_line.quantity", "20", "18")
+    ]
+    assert change["fields_not_shown"] == 0
+
+
+def test_a_row_inserted_above_the_approved_one_is_the_only_change_listed(
+    stack: dict[str, Any], worker_db: Database
+) -> None:
+    """The receipt is re-issued with a return of 2 recorded above the row the approval rested
+    on. That row moved from the CSV's row 2 to row 3 but did not change, so only the return is
+    listed, named as the receipt names it (docs/receiving-disposition.md, section 7)."""
+    st = stack
+    _case, case_id = approved_held(st, worker_db, "4716")
+    rows = [
+        {"line": 1, "qty": "2", "unit": "EA", "movement": "RETURN", "status": "ACCEPTED", "reason": None},
+        {"line": 1, "qty": "20", "unit": "EA", "movement": "RECEIPT", "status": "ACCEPTED", "reason": None},
+    ]  # fmt: skip
+    revised = variant("rcv-f-late-rejection", "4716", **{
+        "events": [], "scenario.invoice.lines.0.qty": "22", "receipts.0.lines": rows,
+    })  # fmt: skip
+    put(st, render_case(revised))
+    investigate(st, case_id)
+    released(st, worker_db)
+
+    [since] = view(st, case_id)["since_approval"]
+    [change] = since["changes"]
+    assert (change["change"], change["previous_version_no"], change["version_no"]) == (
+        "revised",
+        1,
+        2,
+    )
+    assert {(f["record"], f["record_key"], f["before"]) for f in change["fields"]} == {
+        ("goods receipt GR-4716, PO line 1 (entry 1)", "goods_receipt:GR-4716:row2", None)
+    }
+    assert [(f["field_path"], f["after"]) for f in change["fields"]] == [
+        ("receipt_line.kind", "return"),
+        ("receipt_line.po_line_number", "1"),
+        ("receipt_line.quantity", "2"),
+        ("receipt_line.status", "accepted"),
+        ("receipt_line.unit", "EA"),
     ]
     assert change["fields_not_shown"] == 0
 
